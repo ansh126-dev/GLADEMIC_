@@ -152,7 +152,9 @@ export function AIAssistantView() {
             AI Study Assistant
           </h1>
           <p className="font-body text-body-md text-[#667386] dark:text-[#BAC8D9]">
-            Your Academics. Your Growth. Your GLA Journey.
+            {role === 'mentor'
+              ? `Inspecting ${activeStudent.name}'s study planner, low-attendance alerts, and coursework priorities`
+              : 'Your Academics. Your Growth. Your GLA Journey.'}
           </p>
         </div>
         <span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-[#24466F] text-[#DCE5F2] border border-[#A9C6E5]/30 dark:bg-[#1A3152] dark:text-[#A6C8EF] dark:border-[#304563] font-label text-label-sm shrink-0 self-start sm:self-auto whitespace-nowrap">
@@ -174,7 +176,9 @@ export function AIAssistantView() {
                   GLADEMIC Study Planner
                 </h2>
                 <p className="font-label text-label-sm text-[#DCE5F2] dark:text-[#BAC8D9]">
-                  Personalized recommendations grounded in your 8 official subjects
+                  {role === 'mentor'
+                    ? `Recommendations grounded in ${activeStudent.name}'s 8 official subjects`
+                    : 'Personalized recommendations grounded in your 8 official subjects'}
                 </p>
               </div>
             </div>
@@ -250,7 +254,11 @@ export function AIAssistantView() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isLoading}
-              placeholder="Ask about your 8 GLA subjects or deadlines..."
+              placeholder={
+                role === 'mentor'
+                  ? `Ask about ${activeStudent.name}'s 8 GLA subjects or deadlines...`
+                  : 'Ask about your 8 GLA subjects or deadlines...'
+              }
               className="flex-1 rounded border glademic-card-input px-gutter-md py-gutter-sm font-body text-body-md"
             />
             <button

@@ -20,6 +20,7 @@ import { OFFICIAL_COURSE_CATALOG } from '../../data/initialAcademicData';
 import { FIREBASE_PROJECT_INFO } from '../../lib/firebase';
 import type { AttendanceEntity, AttendanceStatus } from '../../types/academic';
 import { CardAmbientBackdrop } from '../common/CardAmbientBackdrop';
+import { NoAssignedStudentState } from '../common/NoAssignedStudentState';
 import { UserAvatar } from '../common/UserAvatar';
 
 const SESSION_SLOTS = ['Session 1', 'Session 2', 'Lab Session', 'Extra Class'] as const;
@@ -55,6 +56,7 @@ export function AttendanceView() {
   const {
     role,
     students,
+    activeStudent,
     mentorProfile,
     subjectEntities,
     attendanceEntities,
@@ -68,20 +70,81 @@ export function AttendanceView() {
     correctMentorAttendanceRecord,
   } = useGlademic();
 
+  const [mentorPortalTab, setMentorPortalTab] = useState<'cohort' | 'student-view'>('cohort');
+
+  const activeStudentAttendance = useMemo(() => {
+    if (!activeStudent) return [];
+    return attendanceEntities.filter(
+      (rec) => rec.owner_id === activeStudent.id || rec.studentId === activeStudent.id
+    );
+  }, [attendanceEntities, activeStudent]);
+
   if (role === 'mentor') {
     return (
-      <MentorAttendancePortal
-        students={students}
-        mentorUid={mentorProfile?.id || ''}
-        subjectEntities={subjectEntities}
-        attendanceEntities={attendanceEntities}
-        globalSearch={globalSearch}
-        rulesUpdateRequired={rulesUpdateRequired}
-        profileLoading={profileLoading}
-        retryMentorSync={retryMentorSync}
-        submitMentorAttendanceBatch={submitMentorAttendanceBatch}
-        correctMentorAttendanceRecord={correctMentorAttendanceRecord}
-      />
+      <div className="flex flex-col gap-gutter-md">
+        <div className="flex flex-wrap items-center justify-between gap-gutter-sm bg-[#E5DEC9]/90 dark:bg-[#132440] border border-[#DCD5C8] dark:border-[#304563] rounded-md p-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMentorPortalTab('cohort')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded font-label text-label-md transition-colors ${
+                mentorPortalTab === 'cohort'
+                  ? 'bg-[#172D50] text-white dark:bg-[#76A9E0] dark:text-[#0B1426] font-semibold shadow-xs'
+                  : 'text-[#172D50] hover:bg-[#172D50]/10 dark:text-[#DCE5F2] dark:hover:bg-[#1A3152]'
+              }`}
+            >
+              <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
+              <span>Cohort Roll-Call &amp; Logs</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMentorPortalTab('student-view')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded font-label text-label-md transition-colors ${
+                mentorPortalTab === 'student-view'
+                  ? 'bg-[#172D50] text-white dark:bg-[#76A9E0] dark:text-[#0B1426] font-semibold shadow-xs'
+                  : 'text-[#172D50] hover:bg-[#172D50]/10 dark:text-[#DCE5F2] dark:hover:bg-[#1A3152]'
+              }`}
+            >
+              <CalendarCheck className="w-4 h-4" aria-hidden="true" />
+              <span>
+                Student Portal View
+                {activeStudent ? ` · ${activeStudent.name}` : ''}
+              </span>
+            </button>
+          </div>
+          {mentorPortalTab === 'student-view' && activeStudent && (
+            <span className="font-label text-label-sm text-[#667386] dark:text-[#BAC8D9] px-2">
+              Viewing exact Student Attendance screen for {activeStudent.rollNo}
+            </span>
+          )}
+        </div>
+
+        {mentorPortalTab === 'cohort' ? (
+          <MentorAttendancePortal
+            students={students}
+            mentorUid={mentorProfile?.id || ''}
+            subjectEntities={subjectEntities}
+            attendanceEntities={attendanceEntities}
+            globalSearch={globalSearch}
+            rulesUpdateRequired={rulesUpdateRequired}
+            profileLoading={profileLoading}
+            retryMentorSync={retryMentorSync}
+            submitMentorAttendanceBatch={submitMentorAttendanceBatch}
+            correctMentorAttendanceRecord={correctMentorAttendanceRecord}
+          />
+        ) : !activeStudent ? (
+          <NoAssignedStudentState />
+        ) : (
+          <StudentAttendancePortal
+            activeSubjectViews={activeSubjectViews}
+            attendanceEntities={activeStudentAttendance}
+            globalSearch={globalSearch}
+            openSubjectDetails={openSubjectDetails}
+            studentName={activeStudent.name}
+            isMentorInspecting
+          />
+        )}
+      </div>
     );
   }
 
@@ -1252,6 +1315,8 @@ interface StudentPortalProps {
   attendanceEntities: AttendanceEntity[];
   globalSearch: string;
   openSubjectDetails: (subjectId: string) => void;
+  studentName?: string;
+  isMentorInspecting?: boolean;
 }
 
 function StudentAttendancePortal({
@@ -1259,6 +1324,8 @@ function StudentAttendancePortal({
   attendanceEntities,
   globalSearch,
   openSubjectDetails,
+  studentName,
+  isMentorInspecting = false,
 }: StudentPortalProps) {
   const [courseFilter, setCourseFilter] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | AttendanceStatus>('ALL');
@@ -1333,16 +1400,22 @@ function StudentAttendancePortal({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
         <div>
           <h1 className="font-headline text-headline-lg text-[#172D50] dark:text-[#F2F5FA]">
-            My Attendance
+            {isMentorInspecting && studentName
+              ? `${studentName} · Student Attendance`
+              : 'My Attendance'}
           </h1>
           <p className="font-body text-body-md text-[#667386] dark:text-[#BAC8D9]">
-            Official teacher-verified attendance across all 8 GLA University subjects · Updates live
+            {isMentorInspecting
+              ? "Inspecting student's official teacher-verified attendance, 75% recovery calculator, and date-wise log"
+              : 'Official teacher-verified attendance across all 8 GLA University subjects · Updates live'}
           </p>
         </div>
 
         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#24466F] text-white border border-[#7CA9DB]/40 dark:bg-[#1A3152] dark:text-[#A6C8EF] dark:border-[#304563] font-label text-label-sm self-start md:self-auto">
           <Lock className="w-3.5 h-3.5 text-[#A9C6E5] dark:text-[#76A9E0]" aria-hidden="true" />
-          <span>Teacher-Controlled · Read-Only</span>
+          <span>
+            {isMentorInspecting ? 'Student Portal Mirror · Live' : 'Teacher-Controlled · Read-Only'}
+          </span>
         </span>
       </section>
 
@@ -1628,7 +1701,9 @@ function StudentAttendancePortal({
               No attendance records logged yet
             </p>
             <p className="font-body text-xs text-[#DCE5F2] dark:text-[#BAC8D9] mt-1">
-              Once your class mentor marks attendance, every class session will appear here automatically.
+              {isMentorInspecting
+                ? `No class attendance has been recorded for ${studentName || 'this student'} yet.`
+                : 'Once your class mentor marks attendance, every class session will appear here automatically.'}
             </p>
           </div>
         ) : (

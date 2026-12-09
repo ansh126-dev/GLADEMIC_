@@ -890,6 +890,78 @@ export function StudentProfileView() {
           </table>
         </div>
       </section>
+
+      {/* D. Study Activity & Portal Configuration */}
+      <section className="glademic-card glademic-card-primary border rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <CardAmbientBackdrop variant={2} />
+        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-gutter-sm border-b border-[#A9C6E5]/25 dark:border-[#304563]">
+          <div>
+            <h2 className="font-headline text-headline-sm text-white dark:text-[#F2F5FA]">
+              Weekly Study Log &amp; Portal Settings
+            </h2>
+            <p className="font-body text-body-sm text-[#DCE5F2] dark:text-[#BAC8D9]">
+              7-day study hours logged in Student Portal and saved attendance warning preference
+            </p>
+          </div>
+          <span className="font-label text-label-sm px-3 py-1 rounded-full bg-[#172D50]/65 text-[#A9C6E5] border border-[#A9C6E5]/25 dark:bg-[#EEF4FB] dark:text-[#172D50] dark:border-[#C5D8EE] tabular-nums self-start sm:self-auto">
+            Saved Target: {activeStudent.attendanceTarget ?? 75}%
+          </span>
+        </header>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-gutter-sm">
+          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'].map((day, idx) => (
+            <div
+              key={day}
+              className="p-gutter-sm rounded glademic-card-nested border flex flex-col gap-0.5 text-center"
+            >
+              <span className="font-label text-label-sm text-[#A9C6E5] dark:text-[#24466F]">
+                {day}
+              </span>
+              <span className="font-headline text-title-lg text-white dark:text-[#172D50] tabular-nums">
+                {(activeStudent.weeklyHours[idx] ?? 0).toFixed(1)}h
+              </span>
+            </div>
+          ))}
+          <div className="p-gutter-sm rounded bg-[#365F8B] dark:bg-[#172D50] border border-[#7CA9DB]/40 dark:border-[#172D50] flex flex-col gap-0.5 text-center">
+            <span className="font-label text-label-sm text-[#A9C6E5]">
+              7-Day Total
+            </span>
+            <span className="font-headline text-title-lg text-white tabular-nums">
+              {activeStudent.weeklyHours.reduce((sum, h) => sum + h, 0).toFixed(1)}h
+            </span>
+          </div>
+        </div>
+
+        {!canEditStudent && (
+          <div className="pt-gutter-sm border-t border-[#A9C6E5]/25 dark:border-[#304563] flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span className="font-body text-body-sm text-[#DCE5F2] dark:text-[#BAC8D9]">
+              Jump directly to any section of {activeStudent.name}&apos;s Student Portal:
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  ['overview', 'Dashboard'],
+                  ['subjects', 'Academic Details'],
+                  ['attendance', 'Attendance'],
+                  ['assignments', 'Assignments'],
+                  ['progress', 'Progress'],
+                  ['assistant', 'AI Assistant'],
+                  ['settings', 'Settings'],
+                ] as const
+              ).map(([targetRoute, label]) => (
+                <button
+                  key={targetRoute}
+                  type="button"
+                  onClick={() => setRoute(targetRoute)}
+                  className="px-3 py-1.5 rounded glademic-card-nested border text-white dark:text-[#172D50] hover:bg-[#365F8B] dark:hover:bg-[#E2ECF7] font-label text-label-sm transition-colors"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
     </form>
   );
 }

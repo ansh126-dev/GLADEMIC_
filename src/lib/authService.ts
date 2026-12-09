@@ -3,11 +3,13 @@ import {
   browserSessionPersistence,
   createUserWithEmailAndPassword,
   EmailAuthProvider,
+  GoogleAuthProvider,
   reauthenticateWithCredential,
   sendEmailVerification,
   sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updatePassword,
   updateProfile,
@@ -51,6 +53,7 @@ import {
   auth,
   db,
   FIREBASE_CONSTRAINTS,
+  FIREBASE_PROJECT_INFO,
   handleFirestoreError,
   isPermissionDeniedError,
   OperationType,
@@ -190,8 +193,13 @@ export async function resolveLoginIdentifier(
 }
 
 export function mapFirebaseAuthError(error: unknown): string {
+  const projectHint = `project "${FIREBASE_PROJECT_INFO.projectId}" (database "${FIREBASE_PROJECT_INFO.databaseId}")`;
   if (error && typeof error === 'object' && 'code' in error) {
     const code = String((error as { code?: string }).code);
+    const rawMsg =
+      'message' in error && typeof (error as { message?: unknown }).message === 'string'
+        ? (error as { message: string }).message
+        : '';
     switch (code) {
       case 'auth/invalid-credential':
       case 'auth/wrong-password':
@@ -206,10 +214,28 @@ export function mapFirebaseAuthError(error: unknown): string {
       case 'auth/too-many-requests':
         return 'Too many failed attempts. Please wait a few minutes or reset your password.';
       case 'auth/operation-not-allowed':
-        return 'Email/Password sign-in is not enabled yet in the Firebase Console.';
+        return `Email/Password sign-in is not enabled yet in Firebase Console for ${projectHint}. Use "Continue with Google" below, or enable Email/Password under Authentication → Sign-in method.`;
+      case 'auth/unauthorized-domain':
+        return `This domain is not authorized for Firebase sign-in on ${projectHint}. Add this hostname in Firebase Console → Authentication → Settings → Authorized domains.`;
+      case 'auth/popup-blocked':
+        return 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+      case 'auth/popup-closed-by-user':
+      case 'auth/cancelled-popup-request':
+        return 'Google sign-in was closed before completion. Please try again.';
+      case 'auth/network-request-failed':
+        return 'Network error while connecting to Firebase Authentication. Please check your connection or disable any blockers and try again.';
       case 'auth/requires-recent-login':
         return 'For security, please sign out and sign back in before changing your password.';
+      case 'permission-denied':
+      case 'firestore/permission-denied':
+        return `Firestore permission denied on ${projectHint}. Ensure firestore.rules are published to database "${FIREBASE_PROJECT_INFO.databaseId}".`;
+      case 'not-found':
+      case 'firestore/not-found':
+        return `Firestore database "${FIREBASE_PROJECT_INFO.databaseId}" was not found on project "${FIREBASE_PROJECT_INFO.projectId}".`;
       default:
+        if (code.startsWith('auth/')) {
+          return `Firebase Authentication error (${code}). ${rawMsg || 'Please try again.'}`;
+        }
         break;
     }
   }
@@ -222,12 +248,15 @@ export function mapFirebaseAuthError(error: unknown): string {
       };
       if (parsed && typeof parsed.error === 'string') {
         if (parsed.error.includes('Missing or insufficient permissions')) {
-          return `Firestore permission denied while reading "${parsed.path || 'database'}". Please ensure the updated firestore.rules are deployed to your Firebase project.`;
+          return `Firestore permission denied while performing ${parsed.operationType || 'operation'} on "${parsed.path || 'database'}" in ${projectHint}. Please confirm firestore.rules are published to "${FIREBASE_PROJECT_INFO.databaseId}".`;
         }
         return parsed.error;
       }
     } catch {
       // Message is already plain text
+    }
+    if (error.message.includes('Missing or insufficient permissions')) {
+      return `Firestore permission denied on ${projectHint}. Ensure firestore.rules are published to "${FIREBASE_PROJECT_INFO.databaseId}".`;
     }
     return error.message;
   }
@@ -427,35 +456,38 @@ export async function signInWithRole(
   return cred.user;
 }
 
-export async function registerStudentAccount(
-  input: StudentRegistrationInput,
-  rememberMe: boolean
+async function createStudentProfileDocument(
+  user: User,
+  input: {
+    name: string;
+    rollNo: string;
+    email?: string;
+    branch?: string;
+    section?: string;
+  },
+  rollbackAuthUserOnFail: boolean
 ): Promise<User> {
   const name = input.name.trim().slice(0, FIREBASE_CONSTRAINTS.nameMax);
   const rollNo = input.rollNo.trim().toUpperCase().slice(0, FIREBASE_CONSTRAINTS.rollNoMax);
-  const email = input.email.trim().toLowerCase().slice(0, FIREBASE_CONSTRAINTS.emailMax);
   const branch = (input.branch || '').trim().slice(0, 100);
   const section = (input.section || 'B.Tech Sem I Cohort').trim().slice(0, 80);
+  const canonicalEmail = (user.email || input.email || '').trim();
 
-  await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
-  const cred = await createUserWithEmailAndPassword(auth, email, input.password);
+  if (!canonicalEmail) {
+    throw new Error('Your account does not have an email address associated with it.');
+  }
 
   try {
-    await updateProfile(cred.user, { displayName: name });
+    if (!user.displayName && name) {
+      await updateProfile(user, { displayName: name });
+    }
   } catch {
     // Non-fatal display name update failure
   }
 
-  try {
-    await sendEmailVerification(cred.user);
-  } catch {
-    // Non-fatal verification email failure
-  }
-
-  const canonicalEmail = (cred.user.email || email).toLowerCase();
-  const path = `students/${cred.user.uid}`;
+  const path = `students/${user.uid}`;
   const payload = {
-    uid: cred.user.uid,
+    uid: user.uid,
     role: 'student',
     name,
     rollNo,
@@ -468,7 +500,7 @@ export async function registerStudentAccount(
     batch: '2026',
     mentorName: 'Assigned Class Mentor',
     assignedMentorId: '',
-    avatarUrl: '',
+    avatarUrl: user.photoURL ? user.photoURL.slice(0, FIREBASE_CONSTRAINTS.avatarMaxLength) : '',
     contactNumber: '',
     dateOfBirth: '',
     gender: '',
@@ -482,51 +514,56 @@ export async function registerStudentAccount(
   };
 
   try {
-    await setDoc(doc(db, 'students', cred.user.uid), payload);
+    await setDoc(doc(db, 'students', user.uid), payload);
   } catch (err) {
+    if (rollbackAuthUserOnFail) {
+      await user.delete().catch(() => {});
+    }
     handleFirestoreError(err, OperationType.CREATE, path);
   }
 
-  await ensureStudentSubjectsEnrolled(cred.user.uid, '', 75);
-
-  return cred.user;
+  await ensureStudentSubjectsEnrolled(user.uid, '', 75);
+  return user;
 }
 
-export async function registerMentorAccount(
-  input: MentorRegistrationInput,
-  rememberMe: boolean
+async function createMentorProfileDocument(
+  user: User,
+  input: {
+    name: string;
+    facultyId: string;
+    email?: string;
+    department?: string;
+    assignedSection?: string;
+  },
+  rollbackAuthUserOnFail: boolean
 ): Promise<User> {
   const name = input.name.trim().slice(0, FIREBASE_CONSTRAINTS.nameMax);
   const facultyId = input.facultyId.trim().toUpperCase().slice(0, FIREBASE_CONSTRAINTS.facultyIdMax);
-  const email = input.email.trim().toLowerCase().slice(0, FIREBASE_CONSTRAINTS.emailMax);
   const department = (input.department || '').trim().slice(0, FIREBASE_CONSTRAINTS.departmentMax);
   const assignedSection = (input.assignedSection || 'B.Tech Sem I Cohort').trim().slice(0, 100);
+  const canonicalEmail = (user.email || input.email || '').trim();
 
-  await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
-  const cred = await createUserWithEmailAndPassword(auth, email, input.password);
+  if (!canonicalEmail) {
+    throw new Error('Your account does not have an email address associated with it.');
+  }
 
   try {
-    await updateProfile(cred.user, { displayName: name });
+    if (!user.displayName && name) {
+      await updateProfile(user, { displayName: name });
+    }
   } catch {
     // Non-fatal display name update failure
   }
 
-  try {
-    await sendEmailVerification(cred.user);
-  } catch {
-    // Non-fatal verification email failure
-  }
-
-  const canonicalEmail = (cred.user.email || email).toLowerCase();
-  const path = `mentors/${cred.user.uid}`;
+  const path = `mentors/${user.uid}`;
   const payload = {
-    uid: cred.user.uid,
+    uid: user.uid,
     role: 'mentor',
     name,
     facultyId,
     email: canonicalEmail,
     designation: 'Class Mentor',
-    avatarUrl: '',
+    avatarUrl: user.photoURL ? user.photoURL.slice(0, FIREBASE_CONSTRAINTS.avatarMaxLength) : '',
     contactNumber: '',
     department,
     officeRoom: '',
@@ -542,12 +579,213 @@ export async function registerMentorAccount(
   };
 
   try {
-    await setDoc(doc(db, 'mentors', cred.user.uid), payload);
+    await setDoc(doc(db, 'mentors', user.uid), payload);
   } catch (err) {
+    if (rollbackAuthUserOnFail) {
+      await user.delete().catch(() => {});
+    }
     handleFirestoreError(err, OperationType.CREATE, path);
   }
 
-  return cred.user;
+  return user;
+}
+
+export async function registerStudentAccount(
+  input: StudentRegistrationInput,
+  rememberMe: boolean
+): Promise<User> {
+  const email = input.email.trim().toLowerCase().slice(0, FIREBASE_CONSTRAINTS.emailMax);
+  await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+
+  let user: User;
+  let createdFreshAuth = false;
+
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, input.password);
+    user = cred.user;
+    createdFreshAuth = true;
+    try {
+      await sendEmailVerification(user);
+    } catch {
+      // Non-fatal verification email failure
+    }
+  } catch (err) {
+    const code =
+      err && typeof err === 'object' && 'code' in err
+        ? String((err as { code?: unknown }).code)
+        : '';
+    if (code !== 'auth/email-already-in-use') {
+      throw err;
+    }
+
+    // Recover orphaned Auth accounts created when a previous registration failed before Firestore write
+    let existingCred;
+    try {
+      existingCred = await signInWithEmailAndPassword(auth, email, input.password);
+    } catch {
+      throw new Error(
+        'An account with this email address already exists. Please switch to "Sign In" to access your account.'
+      );
+    }
+
+    user = existingCred.user;
+    const [existingStu, existingMen] = await Promise.all([
+      getDoc(doc(db, 'students', user.uid)).catch((readErr) =>
+        handleFirestoreError(readErr, OperationType.GET, `students/${user.uid}`)
+      ),
+      getDoc(doc(db, 'mentors', user.uid)).catch((readErr) =>
+        handleFirestoreError(readErr, OperationType.GET, `mentors/${user.uid}`)
+      ),
+    ]);
+
+    if (existingStu.exists()) {
+      await signOut(auth).catch(() => {});
+      throw new Error('A Student account with this email already exists. Please switch to "Sign In".');
+    }
+    if (existingMen.exists()) {
+      await signOut(auth).catch(() => {});
+      throw new Error(
+        'This email is already registered as a Class Mentor. Please use the Mentor Portal to sign in.'
+      );
+    }
+  }
+
+  return createStudentProfileDocument(user, { ...input, email }, createdFreshAuth);
+}
+
+export async function registerMentorAccount(
+  input: MentorRegistrationInput,
+  rememberMe: boolean
+): Promise<User> {
+  const email = input.email.trim().toLowerCase().slice(0, FIREBASE_CONSTRAINTS.emailMax);
+  await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+
+  let user: User;
+  let createdFreshAuth = false;
+
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, input.password);
+    user = cred.user;
+    createdFreshAuth = true;
+    try {
+      await sendEmailVerification(user);
+    } catch {
+      // Non-fatal verification email failure
+    }
+  } catch (err) {
+    const code =
+      err && typeof err === 'object' && 'code' in err
+        ? String((err as { code?: unknown }).code)
+        : '';
+    if (code !== 'auth/email-already-in-use') {
+      throw err;
+    }
+
+    let existingCred;
+    try {
+      existingCred = await signInWithEmailAndPassword(auth, email, input.password);
+    } catch {
+      throw new Error(
+        'An account with this email address already exists. Please switch to "Sign In" to access your account.'
+      );
+    }
+
+    user = existingCred.user;
+    const [existingStu, existingMen] = await Promise.all([
+      getDoc(doc(db, 'students', user.uid)).catch((readErr) =>
+        handleFirestoreError(readErr, OperationType.GET, `students/${user.uid}`)
+      ),
+      getDoc(doc(db, 'mentors', user.uid)).catch((readErr) =>
+        handleFirestoreError(readErr, OperationType.GET, `mentors/${user.uid}`)
+      ),
+    ]);
+
+    if (existingMen.exists()) {
+      await signOut(auth).catch(() => {});
+      throw new Error('A Mentor account with this email already exists. Please switch to "Sign In".');
+    }
+    if (existingStu.exists()) {
+      await signOut(auth).catch(() => {});
+      throw new Error(
+        'This email is already registered as a Student. Please use the Student Portal to sign in.'
+      );
+    }
+  }
+
+  return createMentorProfileDocument(user, { ...input, email }, createdFreshAuth);
+}
+
+export async function signInWithGoogleRole(
+  expectedRole: UserRole,
+  rememberMe: boolean
+): Promise<{ user: User; needsProfileCompletion: boolean }> {
+  await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  const cred = await signInWithPopup(auth, provider);
+
+  let profile: AuthenticatedAcademicBundle;
+  try {
+    profile = await fetchAuthenticatedUserProfile(cred.user);
+  } catch (err) {
+    await signOut(auth).catch(() => {});
+    throw err;
+  }
+
+  if (profile.role && profile.role !== expectedRole) {
+    await signOut(auth);
+    throw new Error(
+      expectedRole === 'student'
+        ? 'This Google account is registered as a Class Mentor. Please use the Mentor Portal to sign in.'
+        : 'This Google account is registered as a Student. Please use the Student Portal to sign in.'
+    );
+  }
+
+  return {
+    user: cred.user,
+    needsProfileCompletion: !profile.role,
+  };
+}
+
+export async function completeGoogleStudentProfile(input: {
+  name: string;
+  rollNo: string;
+  branch?: string;
+  section?: string;
+}): Promise<User> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('Google sign-in session expired. Please click "Continue with Google" again.');
+  }
+  const existingMentor = await getDoc(doc(db, 'mentors', user.uid)).catch((err) =>
+    handleFirestoreError(err, OperationType.GET, `mentors/${user.uid}`)
+  );
+  if (existingMentor.exists()) {
+    await signOut(auth).catch(() => {});
+    throw new Error('This Google account is already registered as a Class Mentor.');
+  }
+  return createStudentProfileDocument(user, input, false);
+}
+
+export async function completeGoogleMentorProfile(input: {
+  name: string;
+  facultyId: string;
+  department?: string;
+  assignedSection?: string;
+}): Promise<User> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('Google sign-in session expired. Please click "Continue with Google" again.');
+  }
+  const existingStudent = await getDoc(doc(db, 'students', user.uid)).catch((err) =>
+    handleFirestoreError(err, OperationType.GET, `students/${user.uid}`)
+  );
+  if (existingStudent.exists()) {
+    await signOut(auth).catch(() => {});
+    throw new Error('This Google account is already registered as a Student.');
+  }
+  return createMentorProfileDocument(user, input, false);
 }
 
 export async function sendAccountPasswordReset(email: string): Promise<void> {

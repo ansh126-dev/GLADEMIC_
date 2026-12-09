@@ -4,6 +4,7 @@ import { MaterialIcon } from '../common/MaterialIcon';
 
 export function StudySessionModal() {
   const {
+    role,
     activeStudent,
     studySession,
     closeStudySession,
@@ -49,7 +50,9 @@ export function StudySessionModal() {
               Focused Study Session
             </h2>
             <p className="font-body text-body-sm text-[#DCE5F2] dark:text-[#BAC8D9]">
-              Logs directly to your Weekly Study Activity chart
+              {role === 'mentor'
+                ? `Mentor preview for ${activeStudent.name} (does not modify student's study hours)`
+                : 'Logs directly to your Weekly Study Activity chart'}
             </p>
           </div>
           <button
@@ -140,13 +143,23 @@ export function StudySessionModal() {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogAndClose}
-            className="px-gutter-md py-gutter-sm rounded bg-[#7CA9DB] hover:bg-[#A9C6E5] text-[#172D50] dark:bg-[#172D50] dark:hover:bg-[#24466F] dark:text-white font-label text-label-md font-semibold transition-colors duration-150"
-          >
-            Log {elapsedMinutes}m &amp; Finish
-          </button>
+          {role === 'mentor' ? (
+            <button
+              type="button"
+              onClick={closeStudySession}
+              className="px-gutter-md py-gutter-sm rounded bg-[#7CA9DB] hover:bg-[#A9C6E5] text-[#172D50] dark:bg-[#172D50] dark:hover:bg-[#24466F] dark:text-white font-label text-label-md font-semibold transition-colors duration-150"
+            >
+              Close Preview
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleLogAndClose}
+              className="px-gutter-md py-gutter-sm rounded bg-[#7CA9DB] hover:bg-[#A9C6E5] text-[#172D50] dark:bg-[#172D50] dark:hover:bg-[#24466F] dark:text-white font-label text-label-md font-semibold transition-colors duration-150"
+            >
+              Log {elapsedMinutes}m &amp; Finish
+            </button>
+          )}
         </footer>
       </div>
     </div>

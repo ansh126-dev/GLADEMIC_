@@ -33,12 +33,15 @@ import {
   type SubmitAttendanceBatchResult,
 } from '../lib/academicRepository';
 import {
+  completeGoogleMentorProfile,
+  completeGoogleStudentProfile,
   fetchAuthenticatedUserProfile,
   normalizeStudentDoc,
   persistMentorDocPatch,
   persistStudentDocPatch,
   registerMentorAccount,
   registerStudentAccount,
+  signInWithGoogleRole,
   signInWithRole,
   signOutAccount,
   type MentorRegistrationInput,
@@ -166,6 +169,27 @@ interface GlademicContextValue {
     password: string,
     rememberMe: boolean
   ) => Promise<void>;
+  loginWithGoogle: (
+    expectedRole: UserRole,
+    rememberMe: boolean
+  ) => Promise<{
+    needsProfileCompletion: boolean;
+    email: string;
+    displayName: string;
+  }>;
+  completeGoogleStudent: (input: {
+    name: string;
+    rollNo: string;
+    branch?: string;
+    section?: string;
+  }) => Promise<void>;
+  completeGoogleMentor: (input: {
+    name: string;
+    facultyId: string;
+    department?: string;
+    assignedSection?: string;
+  }) => Promise<void>;
+  cancelPendingAuth: () => Promise<void>;
   registerStudent: (
     input: StudentRegistrationInput,
     rememberMe: boolean
@@ -787,6 +811,12 @@ export function GlademicProvider({ children }: { children: React.ReactNode }) {
   }, [students, activeStudentId]);
 
   useEffect(() => {
+    if (activeStudent?.id) {
+      setAttendanceTargetState(activeStudent.attendanceTarget ?? 75);
+    }
+  }, [activeStudent?.id, activeStudent?.attendanceTarget]);
+
+  useEffect(() => {
     if (!role) {
       setNotifications([]);
       return;
@@ -957,6 +987,64 @@ export function GlademicProvider({ children }: { children: React.ReactNode }) {
     } finally {
       authOperationInFlightRef.current = false;
     }
+  };
+
+  const loginWithGoogle = async (expectedRole: UserRole, rememberMe: boolean) => {
+    authOperationInFlightRef.current = true;
+    try {
+      const result = await signInWithGoogleRole(expectedRole, rememberMe);
+      setFirebaseUser(result.user);
+      if (!result.needsProfileCompletion) {
+        await syncUserProfileState(result.user, 'overview');
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
+      return {
+        needsProfileCompletion: result.needsProfileCompletion,
+        email: result.user.email || '',
+        displayName: result.user.displayName || '',
+      };
+    } finally {
+      authOperationInFlightRef.current = false;
+    }
+  };
+
+  const completeGoogleStudent = async (input: {
+    name: string;
+    rollNo: string;
+    branch?: string;
+    section?: string;
+  }) => {
+    authOperationInFlightRef.current = true;
+    try {
+      const user = await completeGoogleStudentProfile(input);
+      setFirebaseUser(user);
+      await syncUserProfileState(user, 'overview');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    } finally {
+      authOperationInFlightRef.current = false;
+    }
+  };
+
+  const completeGoogleMentor = async (input: {
+    name: string;
+    facultyId: string;
+    department?: string;
+    assignedSection?: string;
+  }) => {
+    authOperationInFlightRef.current = true;
+    try {
+      const user = await completeGoogleMentorProfile(input);
+      setFirebaseUser(user);
+      await syncUserProfileState(user, 'overview');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    } finally {
+      authOperationInFlightRef.current = false;
+    }
+  };
+
+  const cancelPendingAuth = async () => {
+    await signOutAccount().catch(() => {});
+    setFirebaseUser(null);
   };
 
   const registerStudent = async (
@@ -1614,6 +1702,10 @@ export function GlademicProvider({ children }: { children: React.ReactNode }) {
         route,
         setRoute,
         loginWithCredentials,
+        loginWithGoogle,
+        completeGoogleStudent,
+        completeGoogleMentor,
+        cancelPendingAuth,
         registerStudent,
         registerMentor,
         logout,

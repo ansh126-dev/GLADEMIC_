@@ -11,6 +11,7 @@ export function SettingsView() {
     mentorProfile,
     attendanceTarget,
     setAttendanceTarget,
+    setRoute,
     logout,
     resetAcademicData,
   } = useGlademic();
@@ -18,6 +19,10 @@ export function SettingsView() {
   const [resetConfirmed, setResetConfirmed] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
+
+  const weeklyTotalHours = (activeStudent?.weeklyHours ?? [])
+    .reduce((sum, h) => sum + h, 0)
+    .toFixed(1);
 
   const handleReset = async () => {
     setResetting(true);
@@ -42,7 +47,9 @@ export function SettingsView() {
           Portal Settings
         </h1>
         <p className="font-body text-body-md text-[#667386] dark:text-[#BAC8D9]">
-          Configure academic thresholds, appearance theme, or manage your active GLA University session.
+          {role === 'mentor'
+            ? 'Inspect student portal configuration, preview warning thresholds, and manage your GLA mentor session.'
+            : 'Configure academic thresholds, appearance theme, or manage your active GLA University session.'}
         </p>
       </section>
 
@@ -54,7 +61,9 @@ export function SettingsView() {
               Academic Thresholds
             </h2>
             <p className="font-body text-body-sm text-[#DCE5F2] dark:text-[#BAC8D9]">
-              Adjust the minimum attendance warning threshold across Overview, My Subjects, and Academic Progress.
+              {role === 'mentor' && activeStudent
+                ? `Preview minimum attendance warnings while inspecting ${activeStudent.name} (student's saved target: ${activeStudent.attendanceTarget ?? 75}%).`
+                : 'Adjust the minimum attendance warning threshold across Overview, My Subjects, and Academic Progress.'}
             </p>
           </div>
 
@@ -139,36 +148,116 @@ export function SettingsView() {
           )}
         </section>
 
-        <section className="glademic-card glademic-card-secondary lg:col-span-5 border rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-          <CardAmbientBackdrop variant={2} />
-          <h2 className="font-headline text-headline-sm text-white dark:text-[#F2F5FA]">
-            Active Session
-          </h2>
-          <div className="p-gutter-md rounded glademic-card-nested border flex flex-col gap-gutter-xs">
-            <p className="font-label text-label-sm text-[#A9C6E5] dark:text-[#9CB3CF]">
-              Signed-in Role
-            </p>
-            <p className="font-title text-title-lg text-white dark:text-[#F2F5FA]">
-              {role === 'mentor'
-                ? `Class Mentor (${mentorProfile?.name || 'Faculty'})`
-                : `Student (${activeStudent?.name || 'GLA Student'})`}
-            </p>
-            <p className="font-mono text-mono-sm text-[#DCE5F2] dark:text-[#BAC8D9] break-all">
-              {role === 'mentor'
-                ? `${mentorProfile?.email || ''} · ${mentorProfile?.facultyId || ''}`
-                : `${activeStudent?.email || ''} · ${activeStudent?.rollNo || ''}`}
-            </p>
-          </div>
+        <div className="lg:col-span-5 flex flex-col gap-gutter-lg">
+          <section className="glademic-card glademic-card-secondary border rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <CardAmbientBackdrop variant={2} />
+            <h2 className="font-headline text-headline-sm text-white dark:text-[#F2F5FA]">
+              Active Session
+            </h2>
+            <div className="p-gutter-md rounded glademic-card-nested border flex flex-col gap-gutter-xs">
+              <p className="font-label text-label-sm text-[#A9C6E5] dark:text-[#9CB3CF]">
+                Signed-in Role
+              </p>
+              <p className="font-title text-title-lg text-white dark:text-[#F2F5FA]">
+                {role === 'mentor'
+                  ? `Class Mentor (${mentorProfile?.name || 'Faculty'})`
+                  : `Student (${activeStudent?.name || 'GLA Student'})`}
+              </p>
+              <p className="font-mono text-mono-sm text-[#DCE5F2] dark:text-[#BAC8D9] break-all">
+                {role === 'mentor'
+                  ? `${mentorProfile?.email || ''} · ${mentorProfile?.facultyId || ''}`
+                  : `${activeStudent?.email || ''} · ${activeStudent?.rollNo || ''}`}
+              </p>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-[#A9C6E5] hover:bg-white dark:bg-[#172D50] dark:hover:bg-[#24466F] text-[#172D50] dark:text-white font-label text-label-lg font-semibold transition-colors duration-150"
-          >
-            <MaterialIcon name="logout" className="text-title-md" />
-            <span>Switch Role / Sign Out</span>
-          </button>
-        </section>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-[#A9C6E5] hover:bg-white dark:bg-[#172D50] dark:hover:bg-[#24466F] text-[#172D50] dark:text-white font-label text-label-lg font-semibold transition-colors duration-150"
+            >
+              <MaterialIcon name="logout" className="text-title-md" />
+              <span>Switch Role / Sign Out</span>
+            </button>
+          </section>
+
+          {role === 'mentor' && (
+            <section className="glademic-card glademic-card-primary border rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <CardAmbientBackdrop variant={1} />
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-headline text-headline-sm text-white dark:text-[#F2F5FA]">
+                  Inspected Student Settings
+                </h2>
+                {activeStudent && (
+                  <span className="font-mono text-xs text-[#A9C6E5] dark:text-[#24466F]">
+                    {activeStudent.rollNo}
+                  </span>
+                )}
+              </div>
+
+              {!activeStudent ? (
+                <p className="font-body text-body-sm text-[#DCE5F2] dark:text-[#BAC8D9]">
+                  No registered Student Portal accounts are loaded yet. Once a student signs in, their portal settings and weekly study logs will appear here.
+                </p>
+              ) : (
+                <>
+                  <div className="p-gutter-md rounded glademic-card-nested border flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-label text-label-sm text-[#A9C6E5] dark:text-[#24466F]">
+                        Student Account
+                      </span>
+                      <span className="font-title text-title-sm text-white dark:text-[#172D50]">
+                        {activeStudent.name}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-label text-label-sm text-[#A9C6E5] dark:text-[#24466F]">
+                        Saved Attendance Target
+                      </span>
+                      <span className="font-mono text-body-sm text-white dark:text-[#172D50] tabular-nums">
+                        {activeStudent.attendanceTarget ?? 75}%
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-label text-label-sm text-[#A9C6E5] dark:text-[#24466F]">
+                        Weekly Study Logged
+                      </span>
+                      <span className="font-mono text-body-sm text-white dark:text-[#172D50] tabular-nums">
+                        {weeklyTotalHours} hrs (7 days)
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-label text-label-sm text-[#A9C6E5] dark:text-[#24466F]">
+                        Cohort / Section
+                      </span>
+                      <span className="font-body text-body-sm text-[#DCE5F2] dark:text-[#475569]">
+                        {activeStudent.section || activeStudent.branch || 'B.Tech Sem I'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setRoute('student-profile')}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-gutter-sm py-gutter-xs rounded bg-[#7CA9DB] hover:bg-[#A9C6E5] dark:bg-[#172D50] dark:hover:bg-[#24466F] text-[#172D50] dark:text-white font-label text-label-sm font-semibold transition-colors whitespace-nowrap"
+                    >
+                      <MaterialIcon name="badge" className="text-title-md" />
+                      <span>Open Student Profile</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRoute('overview')}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-gutter-sm py-gutter-xs rounded glademic-card-nested border text-white dark:text-[#172D50] hover:bg-[#365F8B] dark:hover:bg-[#E2ECF7] font-label text-label-sm transition-colors whitespace-nowrap"
+                    >
+                      <MaterialIcon name="dashboard" className="text-title-md" />
+                      <span>Student Dashboard</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+        </div>
       </div>
     </>
   );

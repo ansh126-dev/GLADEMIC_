@@ -40,17 +40,46 @@ function getInitialRememberedMentor(): { identifier: string; remember: boolean }
 }
 
 export function MentorLogin() {
-  const { setRoute, loginWithCredentials, registerMentor, darkMode, setDarkMode } = useGlademic();
+  const {
+    setRoute,
+    loginWithCredentials,
+    loginWithGoogle,
+    completeGoogleMentor,
+    cancelPendingAuth,
+    registerMentor,
+    firebaseUser,
+    role,
+    darkMode,
+    setDarkMode,
+  } = useGlademic();
   const initialRemembered = getInitialRememberedMentor();
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [googleOnboarding, setGoogleOnboarding] = useState<{
+    email: string;
+    displayName: string;
+  } | null>(() => {
+    if (
+      firebaseUser &&
+      !role &&
+      firebaseUser.providerData.some((p) => p.providerId === 'google.com')
+    ) {
+      return {
+        email: firebaseUser.email || '',
+        displayName: firebaseUser.displayName || '',
+      };
+    }
+    return null;
+  });
   const [identifier, setIdentifier] = useState(initialRemembered.identifier);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(initialRemembered.remember);
 
   // Registration-only fields
-  const [fullName, setFullName] = useState('');
+  const [fullName, setFullName] = useState(
+    () => firebaseUser?.displayName || ''
+  );
   const [facultyId, setFacultyId] = useState('');
   const [department, setDepartment] = useState('Computer Engineering & Applications');
 
@@ -66,6 +95,7 @@ export function MentorLogin() {
   const [passwordError, setPasswordError] = useState('');
   const [bannerError, setBannerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
   const toggleTheme = () => {
     const next = !darkMode;
@@ -88,24 +118,14 @@ export function MentorLogin() {
 
   const validateIdentifier = (value: string): string => {
     if (!value) {
-      return mode === 'register'
-        ? 'Please enter your official GLA faculty email.'
-        : 'Please enter your Mentor email or registered Faculty ID.';
+      return 'Please enter your official GLA faculty email address.';
     }
-    if (mode === 'register') {
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailPattern.test(value) || value.length > FIREBASE_CONSTRAINTS.emailMax) {
-        return 'Please enter a valid official email address.';
-      }
-      return '';
+    if (!value.includes('@')) {
+      return 'Please sign in with your registered official email address (Faculty ID login is unavailable on this tier).';
     }
-    if (value.includes('@')) {
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailPattern.test(value)) {
-        return 'Please enter a valid official email address.';
-      }
-    } else if (value.length < 3 || !FIREBASE_CONSTRAINTS.idPattern.test(value)) {
-      return 'Faculty ID must be at least 3 alphanumeric characters.';
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(value) || value.length > FIREBASE_CONSTRAINTS.emailMax) {
+      return 'Please enter a valid official email address.';
     }
     return '';
   };
@@ -130,9 +150,70 @@ export function MentorLogin() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleGoogleSignIn = async () => {
+    if (isSubmitting || isGoogleSubmitting) return;
+    setBannerError('');
+    setResetSuccessMsg('');
+    setIsGoogleSubmitting(true);
+    try {
+      const res = await loginWithGoogle('mentor', rememberMe);
+      if (res.needsProfileCompletion) {
+        setGoogleOnboarding({ email: res.email, displayName: res.displayName });
+        if (!fullName && res.displayName) {
+          setFullName(res.displayName);
+        }
+      }
+    } catch (err) {
+      setBannerError(mapFirebaseAuthError(err));
+    } finally {
+      setIsGoogleSubmitting(false);
+    }
+  };
+
+  const handleCompleteGoogleProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
+
+    if (fullName.trim().length < FIREBASE_CONSTRAINTS.nameMin) {
+      setBannerError('Please enter your full name (at least 2 characters).');
+      return;
+    }
+    const cleanFacId = facultyId.trim();
+    if (
+      cleanFacId.length < FIREBASE_CONSTRAINTS.facultyIdMin ||
+      cleanFacId.length > FIREBASE_CONSTRAINTS.facultyIdMax ||
+      !FIREBASE_CONSTRAINTS.idPattern.test(cleanFacId)
+    ) {
+      setBannerError(
+        'Faculty ID must be 3–40 characters (letters, numbers, hyphens, or underscores).'
+      );
+      return;
+    }
+
+    setBannerError('');
+    setIsSubmitting(true);
+    try {
+      await completeGoogleMentor({
+        name: fullName.trim(),
+        facultyId: cleanFacId,
+        department: department.trim(),
+      });
+    } catch (err) {
+      setBannerError(mapFirebaseAuthError(err));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCancelGoogleOnboarding = async () => {
+    await cancelPendingAuth();
+    setGoogleOnboarding(null);
+    setBannerError('');
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting || isGoogleSubmitting) return;
 
     const idTrimmed = identifier.trim();
     const pwTrimmed = password;
@@ -427,16 +508,133 @@ export function MentorLogin() {
 
                   <div className="flex flex-col gap-1">
                     <h1 className="font-display font-bold text-2xl sm:text-[26px] leading-tight tracking-tight text-white dark:text-[#F2F5FA]">
-                      {mode === 'login' ? 'Welcome Back, Mentor!' : 'Mentor Registration'}
+                      {googleOnboarding
+                        ? 'Complete Mentor Profile'
+                        : mode === 'login'
+                        ? 'Welcome Back, Mentor!'
+                        : 'Mentor Registration'}
                     </h1>
                     <p className="font-body text-body-md text-[#DCE5F2] dark:text-[#BAC8D9]">
-                      {mode === 'login'
+                      {googleOnboarding
+                        ? `Signed in as ${googleOnboarding.email}. Add your Faculty ID to enter the Mentor Portal.`
+                        : mode === 'login'
                         ? 'Sign in to manage your students and academic activities.'
                         : 'Create your Class Mentor faculty account with your GLA University email and Faculty ID.'}
                     </p>
                   </div>
                 </div>
 
+                {googleOnboarding ? (
+                  <form onSubmit={handleCompleteGoogleProfile} noValidate className="flex flex-col gap-4">
+                    {bannerError && (
+                      <div
+                        role="alert"
+                        className="p-3 rounded-xl bg-[#5C1F26]/90 border border-[#FCA5A5]/45 text-[#FFDADA] dark:bg-[#FEE2E2] dark:border-[#FCA5A5] dark:text-[#991B1B] flex items-start gap-2.5"
+                      >
+                        <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                        <p className="font-body text-body-sm">{bannerError}</p>
+                      </div>
+                    )}
+
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="mentor-google-name"
+                        className="font-label text-label-lg font-medium text-white dark:text-[#F2F5FA]"
+                      >
+                        Full Name
+                      </label>
+                      <div className="relative flex items-center">
+                        <User
+                          className="w-4 h-4 text-[#A9C6E5] dark:text-[#76A9E0] absolute left-3.5 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                        <input
+                          id="mentor-google-name"
+                          type="text"
+                          value={fullName}
+                          disabled={isSubmitting}
+                          onChange={(e) => setFullName(e.target.value)}
+                          placeholder="Enter your full name"
+                          required
+                          className="w-full rounded-xl glademic-card-input pl-10 pr-4 py-2.5 font-body text-body-md"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="mentor-google-faculty-id"
+                          className="font-label text-label-lg font-medium text-white dark:text-[#F2F5FA]"
+                        >
+                          Faculty ID
+                        </label>
+                        <div className="relative flex items-center">
+                          <Hash
+                            className="w-4 h-4 text-[#A9C6E5] dark:text-[#76A9E0] absolute left-3.5 pointer-events-none"
+                            aria-hidden="true"
+                          />
+                          <input
+                            id="mentor-google-faculty-id"
+                            type="text"
+                            value={facultyId}
+                            disabled={isSubmitting}
+                            onChange={(e) => setFacultyId(e.target.value)}
+                            placeholder="e.g. FAC-GLA-108"
+                            required
+                            className="w-full rounded-xl glademic-card-input pl-10 pr-3 py-2.5 font-body text-body-md"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="mentor-google-department"
+                          className="font-label text-label-lg font-medium text-white dark:text-[#F2F5FA]"
+                        >
+                          Department
+                        </label>
+                        <input
+                          id="mentor-google-department"
+                          type="text"
+                          value={department}
+                          disabled={isSubmitting}
+                          onChange={(e) => setDepartment(e.target.value)}
+                          placeholder="e.g. Computer Engineering"
+                          className="w-full rounded-xl glademic-card-input px-3.5 py-2.5 font-body text-body-md"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="mt-1 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#A9C6E5] hover:bg-white dark:bg-[#172D50] dark:hover:bg-[#24466F] text-[#172D50] dark:text-white font-label text-label-lg font-semibold shadow-sm hover:shadow transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed whitespace-nowrap"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                          <span>Saving profile...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Save &amp; Enter Mentor Portal</span>
+                          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={handleCancelGoogleOnboarding}
+                      className="w-full py-2 text-xs font-medium text-[#DCE5F2] dark:text-[#475569] hover:text-white dark:hover:text-[#172D50] transition-colors"
+                    >
+                      Cancel and use another account
+                    </button>
+                  </form>
+                ) : (
+                <>
                 {/* Sign In / Create Account Switcher */}
                 <div className="grid grid-cols-2 p-1 rounded-xl glademic-card-nested">
                   <button
@@ -576,10 +774,10 @@ export function MentorLogin() {
                       <input
                         id="faculty-identifier"
                         name="identifier"
-                        type={mode === 'register' ? 'email' : 'text'}
-                        autoComplete={mode === 'register' ? 'email' : 'username'}
+                        type="email"
+                        autoComplete="email"
                         value={identifier}
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || isGoogleSubmitting}
                         onChange={(e) => {
                           setIdentifier(e.target.value);
                           if (identifierError) setIdentifierError('');
@@ -729,7 +927,7 @@ export function MentorLogin() {
                   {/* Authoritative Primary Submit Button */}
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isGoogleSubmitting}
                     className="mt-1 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#A9C6E5] hover:bg-white dark:bg-[#172D50] dark:hover:bg-[#24466F] text-[#172D50] dark:text-white font-label text-label-lg font-semibold shadow-sm hover:shadow transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A9C6E5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#365F8B] dark:focus-visible:ring-offset-white whitespace-nowrap"
                   >
                     {isSubmitting ? (
@@ -747,6 +945,53 @@ export function MentorLogin() {
                     )}
                   </button>
                 </form>
+
+                {/* Google Sign-In Alternative */}
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 h-px bg-[#A9C6E5]/25 dark:bg-[#CBD5E1]" />
+                  <span className="font-label text-[11px] uppercase tracking-wider text-[#DCE5F2]/80 dark:text-[#64748B]">
+                    or
+                  </span>
+                  <div className="flex-1 h-px bg-[#A9C6E5]/25 dark:bg-[#CBD5E1]" />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleGoogleSignIn}
+                  disabled={isSubmitting || isGoogleSubmitting}
+                  className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/95 hover:bg-white dark:bg-[#F8FAFC] dark:hover:bg-[#EEF4FB] text-[#172D50] border border-[#C5D8EE]/70 font-label text-sm font-semibold shadow-xs transition-colors duration-150 disabled:opacity-70 disabled:cursor-not-allowed whitespace-nowrap"
+                >
+                  {isGoogleSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      <span>Connecting Google...</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          fill="#4285F4"
+                          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                        />
+                        <path
+                          fill="#34A853"
+                          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                        />
+                        <path
+                          fill="#FBBC05"
+                          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                        />
+                        <path
+                          fill="#EA4335"
+                          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                        />
+                      </svg>
+                      <span>Continue with Google</span>
+                    </>
+                  )}
+                </button>
+                </>
+                )}
 
                 {/* Quiet Governance Note */}
                 <div className="pt-4 border-t border-[#A9C6E5]/25 dark:border-[#304563] flex items-center gap-2 text-xs text-[#DCE5F2] dark:text-[#BAC8D9]">
