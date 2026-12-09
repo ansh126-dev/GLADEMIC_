@@ -463,7 +463,7 @@ export function AssignmentsView() {
                 <form
                   key={item.id}
                   onSubmit={handleSaveEdit}
-                  className="p-gutter-md grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end bg-[#172D50]/35 dark:bg-[#F1F6FC]"
+                  className="p-gutter-md grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end bg-[#172D50]/35 dark:bg-[#C3D2E3]"
                 >
                   <div className="sm:col-span-5">
                     <label className="block font-label text-label-sm text-[#DCE5F2] dark:text-[#475569] mb-1">

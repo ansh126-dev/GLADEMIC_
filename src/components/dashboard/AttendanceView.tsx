@@ -758,7 +758,7 @@ function MentorAttendancePortal({
                 return (
                   <div
                     key={stu.id}
-                    className="p-gutter-sm sm:px-gutter-md bg-[#172D50]/25 dark:bg-[#F8FBFF] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="p-gutter-sm sm:px-gutter-md bg-[#172D50]/25 dark:bg-[#DCE5F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <UserAvatar src={stu.avatarUrl} name={stu.name} sizeClass="w-9 h-9 text-xs" />

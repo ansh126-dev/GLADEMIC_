@@ -923,7 +923,7 @@ export function StudentLogin() {
                           onChange={(e) => setRememberMe(e.target.checked)}
                           className="peer sr-only"
                         />
-                        <span className="w-4 h-4 rounded border border-[#A9C6E5]/55 dark:border-[#94A3B8] bg-[#172D50] dark:bg-white peer-checked:bg-[#7CA9DB] dark:peer-checked:bg-[#172D50] peer-checked:border-[#7CA9DB] dark:peer-checked:border-[#172D50] peer-focus-visible:ring-2 peer-focus-visible:ring-[#7CA9DB]/45 flex items-center justify-center transition-colors duration-150">
+                        <span className="w-4 h-4 rounded border border-[#A9C6E5]/55 dark:border-[#94A3B8] bg-[#172D50] dark:bg-[#E2EAF3] peer-checked:bg-[#7CA9DB] dark:peer-checked:bg-[#172D50] peer-checked:border-[#7CA9DB] dark:peer-checked:border-[#172D50] peer-focus-visible:ring-2 peer-focus-visible:ring-[#7CA9DB]/45 flex items-center justify-center transition-colors duration-150">
                           {rememberMe && (
                             <Check className="w-3 h-3 text-[#172D50] dark:text-white stroke-[3]" aria-hidden="true" />
                           )}
@@ -1011,7 +1011,7 @@ export function StudentLogin() {
                   type="button"
                   onClick={handleGoogleSignIn}
                   disabled={isSubmitting || isGoogleSubmitting}
-                  className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/95 hover:bg-white dark:bg-[#F8FAFC] dark:hover:bg-[#EEF4FB] text-[#172D50] border border-[#C5D8EE]/70 font-label text-sm font-semibold shadow-xs transition-colors duration-150 disabled:opacity-70 disabled:cursor-not-allowed whitespace-nowrap"
+                  className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/95 hover:bg-white dark:bg-[#E2EAF3] dark:hover:bg-[#DCE5F0] text-[#172D50] border border-[#A3B8D0] font-label text-sm font-semibold shadow-xs transition-colors duration-150 disabled:opacity-70 disabled:cursor-not-allowed whitespace-nowrap"
                 >
                   {isGoogleSubmitting ? (
                     <>

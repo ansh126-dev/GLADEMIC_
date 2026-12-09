@@ -253,10 +253,10 @@ html.dark body {
 }
 
 html.dark .glademic-card-primary {
-  background-color: #FFFFFF;
-  border-color: #D7E2F0;
+  background-color: #D7E2EF;
+  border-color: #B2C4DA;
   color: #172D50;
-  box-shadow: 0 12px 30px -12px rgba(3, 8, 20, 0.54);
+  box-shadow: 0 12px 30px -12px rgba(3, 8, 20, 0.56);
 }
 
 .glademic-card-secondary {
@@ -266,10 +266,10 @@ html.dark .glademic-card-primary {
 }
 
 html.dark .glademic-card-secondary {
-  background-color: #F7FAFF;
-  border-color: #C8D9EC;
+  background-color: #CCD9E8;
+  border-color: #A7BBD3;
   color: #172D50;
-  box-shadow: 0 12px 30px -12px rgba(3, 8, 20, 0.48);
+  box-shadow: 0 12px 30px -12px rgba(3, 8, 20, 0.52);
 }
 
 .glademic-card-midnight {
@@ -279,10 +279,10 @@ html.dark .glademic-card-secondary {
 }
 
 html.dark .glademic-card-midnight {
-  background-color: #FFFFFF;
-  border-color: #D7E2F0;
+  background-color: #D1DDE9;
+  border-color: #AEC1D7;
   color: #172D50;
-  box-shadow: 0 12px 30px -12px rgba(3, 8, 20, 0.54);
+  box-shadow: 0 12px 30px -12px rgba(3, 8, 20, 0.56);
 }
 
 /* Nested sub-surfaces inside information cards */
@@ -293,8 +293,8 @@ html.dark .glademic-card-midnight {
 }
 
 html.dark .glademic-card-nested {
-  background-color: #F1F6FC;
-  border-color: #D3E0F0;
+  background-color: #C3D2E3;
+  border-color: #A4B9D1;
   color: #172D50;
 }
 
@@ -315,61 +315,61 @@ html.dark .glademic-card-nested {
 }
 
 html.dark .glademic-card-input {
-  background-color: #FFFFFF;
-  border-color: #C5D6EA;
+  background-color: #E2EAF3;
+  border-color: #A3B8D0;
   color: #172D50;
 }
 
 html.dark .glademic-card-input::placeholder {
-  color: #64748B;
+  color: #52637A;
 }
 
 html.dark .glademic-card-input:focus {
   border-color: #24466F;
-  box-shadow: 0 0 0 2px rgba(36, 70, 111, 0.2);
+  box-shadow: 0 0 0 2px rgba(36, 70, 111, 0.22);
   outline: none;
 }
 
 html.dark .glademic-card-input option {
-  background-color: #FFFFFF;
+  background-color: #DCE5F0;
   color: #172D50;
 }
 
-/* Automatic high-contrast dark ink & border adaptation inside white Dark Mode cards */
+/* Automatic high-contrast dark ink & border adaptation inside soft-light Dark Mode cards */
 html.dark .glademic-card :is(.text-white, .dark\:text-\[\#F2F5FA\]):not([class~="dark:text-white"]):not([class~="dark:text-white"] *):not([class~="bg-[#C65353]"]):not([class~="bg-[#C65353]"] *):not([class~="bg-[#C65353]/85"]):not([class~="bg-[#C65353]/85"] *):not([class~="bg-[#C65353]/90"]):not([class~="bg-[#C65353]/90"] *) {
   color: #172D50;
 }
 
 html.dark .glademic-card :is(.text-\[\#DCE5F2\], .dark\:text-\[\#BAC8D9\]):not([class~="dark:text-white"]):not([class~="dark:text-white"] *):not([class~="bg-[#C65353]"]):not([class~="bg-[#C65353]/85"]):not([class~="bg-[#C65353]/90"]) {
-  color: #475569;
+  color: #334155;
 }
 
 html.dark .glademic-card :is(.text-\[\#DCE5F2\]\/80, .dark\:text-\[\#BAC8D9\]\/80) {
-  color: #64748B;
+  color: #475569;
 }
 
 html.dark .glademic-card :is(.text-\[\#A9C6E5\], .text-\[\#7CA9DB\], .dark\:text-\[\#A6C8EF\], .dark\:text-\[\#76A9E0\], .dark\:text-\[\#9CB3CF\]):not([class~="dark:text-white"]):not([class~="dark:text-white"] *):not([class~="bg-[#C65353]"]):not([class~="bg-[#C65353]/85"]):not([class~="bg-[#C65353]/90"]) {
-  color: #24466F;
+  color: #1E3A5F;
 }
 
 html.dark .glademic-card :is(.text-\[\#A9C6E5\]\/75, .dark\:text-\[\#8E9FB8\]) {
-  color: #64748B;
+  color: #475569;
 }
 
 html.dark .glademic-card :is(.text-\[\#F2C97D\], .text-\[\#F7D794\]) {
-  color: #B45309;
+  color: #92400E;
 }
 
 html.dark .glademic-card :is(.text-\[\#FFB4B4\], .dark\:text-\[\#FCA5A5\]) {
-  color: #B91C1C;
+  color: #991B1B;
 }
 
 html.dark .glademic-card :is(.border-\[\#A9C6E5\]\/25, .border-\[\#A9C6E5\]\/20, .dark\:border-\[\#304563\]) {
-  border-color: #DCE6F2;
+  border-color: #B4C6DC;
 }
 
 html.dark .glademic-card :is(.divide-\[\#A9C6E5\]\/20, .dark\:divide-\[\#304563\]) > :not(:last-child) {
-  border-color: #DCE6F2;
+  border-color: #B4C6DC;
 }
 
 html.dark .glademic-card .hover\:text-white:not([class~="dark:hover:text-white"]):not([class~="dark:text-white"]):hover,

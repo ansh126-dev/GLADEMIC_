@@ -765,7 +765,7 @@ export function OverviewView() {
 
             <ul className="flex flex-col gap-gutter-sm">
               {metrics.belowTargetSubjects.length > 0 ? (
-                <li className="p-gutter-sm rounded bg-[#24466F]/80 dark:bg-[#F1F6FC] border border-[#A9C6E5]/25 dark:border-[#D3E0F0] flex items-start gap-gutter-sm">
+                <li className="p-gutter-sm rounded bg-[#24466F]/80 dark:bg-[#C3D2E3] border border-[#A9C6E5]/25 dark:border-[#A4B9D1] flex items-start gap-gutter-sm">
                   <MaterialIcon name="warning" className="text-[#F2C97D] text-title-lg shrink-0" />
                   <p className="font-body text-body-sm text-white dark:text-[#F2F5FA]">
                     {metrics.belowTargetSubjects[0].name} is at{' '}
@@ -780,7 +780,7 @@ export function OverviewView() {
                   </p>
                 </li>
               ) : (
-                <li className="p-gutter-sm rounded bg-[#24466F]/80 dark:bg-[#F1F6FC] border border-[#A9C6E5]/25 dark:border-[#D3E0F0] flex items-start gap-gutter-sm">
+                <li className="p-gutter-sm rounded bg-[#24466F]/80 dark:bg-[#C3D2E3] border border-[#A9C6E5]/25 dark:border-[#A4B9D1] flex items-start gap-gutter-sm">
                   <MaterialIcon name="check_circle" className="text-[#A9C6E5] dark:text-[#76A9E0] text-title-lg shrink-0" />
                   <p className="font-body text-body-sm text-white dark:text-[#F2F5FA]">
                     All 8 official subjects are meeting the {attendanceTarget}% attendance threshold.
@@ -788,7 +788,7 @@ export function OverviewView() {
                 </li>
               )}
 
-              <li className="p-gutter-sm rounded bg-[#24466F]/80 dark:bg-[#F1F6FC] border border-[#A9C6E5]/25 dark:border-[#D3E0F0] flex items-start gap-gutter-sm">
+              <li className="p-gutter-sm rounded bg-[#24466F]/80 dark:bg-[#C3D2E3] border border-[#A9C6E5]/25 dark:border-[#A4B9D1] flex items-start gap-gutter-sm">
                 <MaterialIcon name="schedule" className="text-[#A9C6E5] dark:text-[#76A9E0] text-title-lg shrink-0" />
                 <p className="font-body text-body-sm text-white dark:text-[#F2F5FA]">
                   {overdueAssignment
