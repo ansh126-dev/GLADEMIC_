@@ -1,0 +1,6 @@
+{
+  "name": "GLADEMIC — GLA University",
+  "description": "Centralized academic management platform for GLA University B.Tech students and class mentors—tracking attendance, marks, assignments, academic progress, and AI-assisted study planning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

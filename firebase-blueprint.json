@@ -1,0 +1,741 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "GLA University student account profile and academic progress summary record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Immutable account role.",
+          "enum": ["student"]
+        },
+        "name": {
+          "type": "string",
+          "description": "Student full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "rollNo": {
+          "type": "string",
+          "description": "GLA University roll number.",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Official GLA University email address.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "program": {
+          "type": "string",
+          "description": "Enrolled degree program.",
+          "maxLength": 100
+        },
+        "branch": {
+          "type": "string",
+          "description": "Academic branch or specialization.",
+          "maxLength": 100
+        },
+        "section": {
+          "type": "string",
+          "description": "Assigned class or section.",
+          "maxLength": 80
+        },
+        "year": {
+          "type": "string",
+          "description": "Current academic year.",
+          "maxLength": 40
+        },
+        "semester": {
+          "type": "string",
+          "description": "Current semester.",
+          "maxLength": 40
+        },
+        "batch": {
+          "type": "string",
+          "description": "Admission batch year.",
+          "maxLength": 20
+        },
+        "mentorName": {
+          "type": "string",
+          "description": "Assigned class mentor display name.",
+          "maxLength": 100
+        },
+        "assignedMentorId": {
+          "type": "string",
+          "description": "UID of assigned class mentor (optional).",
+          "maxLength": 128
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "Compressed profile image data URL or HTTPS avatar URL.",
+          "maxLength": 300000
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "Student contact phone number.",
+          "maxLength": 24
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "Date of birth (YYYY-MM-DD).",
+          "maxLength": 20
+        },
+        "gender": {
+          "type": "string",
+          "description": "Optional gender.",
+          "maxLength": 32
+        },
+        "address": {
+          "type": "string",
+          "description": "Residential address.",
+          "maxLength": 300
+        },
+        "attendanceTarget": {
+          "type": "number",
+          "description": "Minimum attendance threshold target percentage."
+        },
+        "subjects": {
+          "type": "array",
+          "description": "Enrolled subject summaries cached for student profile overview."
+        },
+        "assignments": {
+          "type": "array",
+          "description": "Assignment summaries cached for student profile overview."
+        },
+        "weeklyHours": {
+          "type": "array",
+          "description": "Seven-day study hours array."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "role",
+        "name",
+        "rollNo",
+        "email",
+        "program",
+        "branch",
+        "section",
+        "year",
+        "semester",
+        "batch",
+        "mentorName",
+        "assignedMentorId",
+        "avatarUrl",
+        "contactNumber",
+        "dateOfBirth",
+        "gender",
+        "address",
+        "attendanceTarget",
+        "subjects",
+        "assignments",
+        "weeklyHours",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Mentor": {
+      "title": "Mentor",
+      "description": "GLA University Class Mentor faculty profile record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the mentor owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Immutable account role.",
+          "enum": ["mentor"]
+        },
+        "name": {
+          "type": "string",
+          "description": "Faculty full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "facultyId": {
+          "type": "string",
+          "description": "GLA University Employee / Faculty ID.",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Official GLA University faculty email.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "designation": {
+          "type": "string",
+          "description": "Faculty designation.",
+          "maxLength": 80
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "Compressed profile image data URL or HTTPS avatar URL.",
+          "maxLength": 300000
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "Faculty contact number.",
+          "maxLength": 24
+        },
+        "department": {
+          "type": "string",
+          "description": "Academic department.",
+          "maxLength": 120
+        },
+        "officeRoom": {
+          "type": "string",
+          "description": "Faculty office or room number.",
+          "maxLength": 120
+        },
+        "officeHours": {
+          "type": "string",
+          "description": "Student advising office hours.",
+          "maxLength": 100
+        },
+        "specialization": {
+          "type": "string",
+          "description": "Academic specialization.",
+          "maxLength": 120
+        },
+        "qualifications": {
+          "type": "string",
+          "description": "Academic qualifications.",
+          "maxLength": 120
+        },
+        "experience": {
+          "type": "string",
+          "description": "Teaching experience.",
+          "maxLength": 60
+        },
+        "session": {
+          "type": "string",
+          "description": "Current academic session.",
+          "maxLength": 60
+        },
+        "assignedSection": {
+          "type": "string",
+          "description": "Assigned class / section.",
+          "maxLength": 100
+        },
+        "studentBatch": {
+          "type": "string",
+          "description": "Assigned student batch.",
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "role",
+        "name",
+        "facultyId",
+        "email",
+        "designation",
+        "avatarUrl",
+        "contactNumber",
+        "department",
+        "officeRoom",
+        "officeHours",
+        "specialization",
+        "qualifications",
+        "experience",
+        "session",
+        "assignedSection",
+        "studentBatch",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Faculty": {
+      "title": "Faculty",
+      "description": "Course instructor directory record linked from subjects via faculty_id (non-PII course catalog metadata).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Faculty record identifier.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Instructor display name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "designation": {
+          "type": "string",
+          "description": "Academic designation.",
+          "maxLength": 80
+        },
+        "department": {
+          "type": "string",
+          "description": "Teaching department.",
+          "maxLength": 120
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional faculty photograph URL or compressed data URL.",
+          "maxLength": 300000
+        },
+        "isPublicCourseCatalog": {
+          "type": "boolean",
+          "description": "Marks record as non-PII academic course catalog entry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "designation",
+        "department",
+        "photoUrl",
+        "isPublicCourseCatalog",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Enrolled academic course record owned by a student with faculty and attendance target metadata.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Subject document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "owner_id": {
+          "type": "string",
+          "description": "Firebase Auth UID of the enrolled student owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assigned_mentor_id": {
+          "type": "string",
+          "description": "UID of a mentor who initialized or last updated this record (optional; all verified mentors have access).",
+          "maxLength": 128
+        },
+        "course_code": {
+          "type": "string",
+          "description": "Official university course code (e.g. BECG 0011).",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "name": {
+          "type": "string",
+          "description": "Official subject name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "subject_type": {
+          "type": "string",
+          "description": "Course instructional mode.",
+          "enum": ["Theory", "Practical"]
+        },
+        "target_attendance": {
+          "type": "number",
+          "description": "Minimum required attendance percentage."
+        },
+        "faculty_id": {
+          "type": "string",
+          "description": "Reference ID to faculty record.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "faculty_name": {
+          "type": "string",
+          "description": "Assigned faculty member name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "faculty_profile_photo": {
+          "type": "string",
+          "description": "Faculty photograph URL if available.",
+          "maxLength": 300000
+        },
+        "quiz_status": {
+          "type": "string",
+          "description": "Optional quiz status label.",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "owner_id",
+        "assigned_mentor_id",
+        "course_code",
+        "name",
+        "subject_type",
+        "target_attendance",
+        "faculty_id",
+        "faculty_name",
+        "faculty_profile_photo",
+        "quiz_status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Teacher-controlled per-session class attendance record with audit edit history, linked to student and subject.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the enrolled student.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Enrolled subject document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "owner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseCode": {
+          "type": "string",
+          "description": "Official university course code (e.g. BECG 0011).",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "assigned_mentor_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "date": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 24,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "session": {
+          "type": "string",
+          "description": "Class session identifier preventing duplicate marks for the same session.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "description": "Attendance status marked by authorized mentor.",
+          "enum": ["Present", "Absent"]
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "markedBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the mentor who submitted attendance.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "markedByName": {
+          "type": "string",
+          "description": "Display name of the mentor who submitted attendance.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "markedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when attendance was originally submitted."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "editHistory": {
+          "type": "array",
+          "description": "Append-only audit trail of authorized mentor corrections (max 25 entries)."
+        },
+        "lastEditedBy": {
+          "type": "string",
+          "description": "UID of mentor who last corrected this record (empty on initial create).",
+          "maxLength": 128
+        },
+        "lastEditedByName": {
+          "type": "string",
+          "description": "Display name of mentor who last corrected this record.",
+          "maxLength": 100
+        },
+        "lastEditedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation or most recent correction."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "subjectId",
+        "subject_id",
+        "owner_id",
+        "courseCode",
+        "assigned_mentor_id",
+        "date",
+        "session",
+        "status",
+        "present",
+        "markedBy",
+        "markedByName",
+        "markedAt",
+        "note",
+        "editHistory",
+        "lastEditedBy",
+        "lastEditedByName",
+        "lastEditedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MarkRecord": {
+      "title": "MarkRecord",
+      "description": "Mentor-controlled individual assessment mark record linked to a subject via subject_id.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "owner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assigned_mentor_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "score": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "recorded_at": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "subject_id",
+        "owner_id",
+        "assigned_mentor_id",
+        "title",
+        "score",
+        "maximum",
+        "recorded_at",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssignmentRecord": {
+      "title": "AssignmentRecord",
+      "description": "Mentor-controlled coursework assignment or quiz record linked to a subject via subject_id.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "owner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assigned_mentor_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "due_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["assignment", "quiz"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "subject_id",
+        "owner_id",
+        "assigned_mentor_id",
+        "title",
+        "due_at",
+        "completed",
+        "kind",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Private student profile and academic summary documents, keyed by Firebase Auth UID."
+    },
+    "/mentors/{mentorId}": {
+      "schema": { "$ref": "#/entities/Mentor" },
+      "description": "Private class mentor faculty profile documents, keyed by Firebase Auth UID."
+    },
+    "/faculty/{facultyId}": {
+      "schema": { "$ref": "#/entities/Faculty" },
+      "description": "Non-PII course faculty catalog records linked from enrolled subjects."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Enrolled subjects owned by students with course code, type, target attendance, and faculty link."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Per-session attendance records linked by subject_id."
+    },
+    "/marks/{markId}": {
+      "schema": { "$ref": "#/entities/MarkRecord" },
+      "description": "Mentor-controlled assessment marks records linked by subject_id (read-only for enrolled students)."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/AssignmentRecord" },
+      "description": "Mentor-controlled assignment and quiz records linked by subject_id (read-only for enrolled students)."
+    }
+  }
+}

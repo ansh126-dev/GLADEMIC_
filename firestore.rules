@@ -1,0 +1,694 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Hardened Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedMentor() {
+      return isSignedIn() && exists(/databases/$(database)/documents/mentors/$(request.auth.uid));
+    }
+
+    function isVerifiedStudent() {
+      return isSignedIn() && exists(/databases/$(database)/documents/students/$(request.auth.uid));
+    }
+
+    // --- Entity Validation Blueprints (aligned with firebase-blueprint.json) ---
+    function isValidStudent(data) {
+      return data.keys().hasAll([
+          'uid',
+          'role',
+          'name',
+          'rollNo',
+          'email',
+          'program',
+          'branch',
+          'section',
+          'year',
+          'semester',
+          'batch',
+          'mentorName',
+          'assignedMentorId',
+          'avatarUrl',
+          'contactNumber',
+          'dateOfBirth',
+          'gender',
+          'address',
+          'attendanceTarget',
+          'subjects',
+          'assignments',
+          'weeklyHours',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'role',
+          'name',
+          'rollNo',
+          'email',
+          'program',
+          'branch',
+          'section',
+          'year',
+          'semester',
+          'batch',
+          'mentorName',
+          'assignedMentorId',
+          'avatarUrl',
+          'contactNumber',
+          'dateOfBirth',
+          'gender',
+          'address',
+          'attendanceTarget',
+          'subjects',
+          'assignments',
+          'weeklyHours',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.role == 'student' &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.rollNo is string && data.rollNo.size() >= 3 && data.rollNo.size() <= 40 && data.rollNo.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.program is string && data.program.size() <= 100 &&
+        data.branch is string && data.branch.size() <= 100 &&
+        data.section is string && data.section.size() <= 80 &&
+        data.year is string && data.year.size() <= 40 &&
+        data.semester is string && data.semester.size() <= 40 &&
+        data.batch is string && data.batch.size() <= 20 &&
+        data.mentorName is string && data.mentorName.size() <= 100 &&
+        data.assignedMentorId is string && data.assignedMentorId.size() <= 128 &&
+        data.avatarUrl is string && data.avatarUrl.size() <= 300000 &&
+        data.contactNumber is string && data.contactNumber.size() <= 24 &&
+        data.dateOfBirth is string && data.dateOfBirth.size() <= 20 &&
+        data.gender is string && data.gender.size() <= 32 &&
+        data.address is string && data.address.size() <= 300 &&
+        data.attendanceTarget is number && data.attendanceTarget >= 50 && data.attendanceTarget <= 95 &&
+        data.subjects is list && data.subjects.size() >= 1 && data.subjects.size() <= 12 && data.subjects[0] is map &&
+        data.assignments is list && data.assignments.size() <= 100 && (data.assignments.size() == 0 || data.assignments[0] is map) &&
+        data.weeklyHours is list && data.weeklyHours.size() == 7 && data.weeklyHours[0] is number &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMentor(data) {
+      return data.keys().hasAll([
+          'uid',
+          'role',
+          'name',
+          'facultyId',
+          'email',
+          'designation',
+          'avatarUrl',
+          'contactNumber',
+          'department',
+          'officeRoom',
+          'officeHours',
+          'specialization',
+          'qualifications',
+          'experience',
+          'session',
+          'assignedSection',
+          'studentBatch',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'role',
+          'name',
+          'facultyId',
+          'email',
+          'designation',
+          'avatarUrl',
+          'contactNumber',
+          'department',
+          'officeRoom',
+          'officeHours',
+          'specialization',
+          'qualifications',
+          'experience',
+          'session',
+          'assignedSection',
+          'studentBatch',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.role == 'mentor' &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.facultyId is string && data.facultyId.size() >= 3 && data.facultyId.size() <= 40 && data.facultyId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.designation is string && data.designation.size() <= 80 &&
+        data.avatarUrl is string && data.avatarUrl.size() <= 300000 &&
+        data.contactNumber is string && data.contactNumber.size() <= 24 &&
+        data.department is string && data.department.size() <= 120 &&
+        data.officeRoom is string && data.officeRoom.size() <= 120 &&
+        data.officeHours is string && data.officeHours.size() <= 100 &&
+        data.specialization is string && data.specialization.size() <= 120 &&
+        data.qualifications is string && data.qualifications.size() <= 120 &&
+        data.experience is string && data.experience.size() <= 60 &&
+        data.session is string && data.session.size() <= 60 &&
+        data.assignedSection is string && data.assignedSection.size() <= 100 &&
+        data.studentBatch is string && data.studentBatch.size() <= 20 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSubject(data) {
+      return data.keys().hasAll([
+          'id',
+          'owner_id',
+          'assigned_mentor_id',
+          'course_code',
+          'name',
+          'subject_type',
+          'target_attendance',
+          'faculty_id',
+          'faculty_name',
+          'faculty_profile_photo',
+          'quiz_status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'owner_id',
+          'assigned_mentor_id',
+          'course_code',
+          'name',
+          'subject_type',
+          'target_attendance',
+          'faculty_id',
+          'faculty_name',
+          'faculty_profile_photo',
+          'quiz_status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.owner_id) &&
+        data.assigned_mentor_id is string && data.assigned_mentor_id.size() <= 128 &&
+        data.course_code is string && data.course_code.size() >= 2 && data.course_code.size() <= 24 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.subject_type in ['Theory', 'Practical'] &&
+        data.target_attendance is number && data.target_attendance >= 50 && data.target_attendance <= 95 &&
+        isValidId(data.faculty_id) && data.faculty_id.size() <= 64 &&
+        data.faculty_name is string && data.faculty_name.size() >= 2 && data.faculty_name.size() <= 100 &&
+        data.faculty_profile_photo is string && data.faculty_profile_photo.size() <= 300000 &&
+        data.quiz_status is string && data.quiz_status.size() <= 80 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll([
+          'id',
+          'studentId',
+          'subjectId',
+          'subject_id',
+          'owner_id',
+          'courseCode',
+          'assigned_mentor_id',
+          'date',
+          'session',
+          'status',
+          'present',
+          'markedBy',
+          'markedByName',
+          'markedAt',
+          'note',
+          'editHistory',
+          'lastEditedBy',
+          'lastEditedByName',
+          'lastEditedAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'studentId',
+          'subjectId',
+          'subject_id',
+          'owner_id',
+          'courseCode',
+          'assigned_mentor_id',
+          'date',
+          'session',
+          'status',
+          'present',
+          'markedBy',
+          'markedByName',
+          'markedAt',
+          'note',
+          'editHistory',
+          'lastEditedBy',
+          'lastEditedByName',
+          'lastEditedAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.studentId) &&
+        data.studentId == data.owner_id &&
+        isValidId(data.subjectId) &&
+        data.subjectId == data.subject_id &&
+        data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 24 &&
+        isValidId(data.assigned_mentor_id) &&
+        data.date is string && data.date.size() >= 8 && data.date.size() <= 24 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.session is string && data.session.size() >= 1 && data.session.size() <= 32 &&
+        data.status in ['Present', 'Absent'] &&
+        data.present is bool &&
+        data.present == (data.status == 'Present') &&
+        isValidId(data.markedBy) &&
+        data.markedByName is string && data.markedByName.size() >= 1 && data.markedByName.size() <= 100 &&
+        data.markedAt is timestamp &&
+        data.note is string && data.note.size() <= 160 &&
+        data.editHistory is list && data.editHistory.size() <= 25 &&
+        (data.editHistory.size() == 0 || (data.editHistory[0] is map && data.editHistory[data.editHistory.size() - 1] is map)) &&
+        data.lastEditedBy is string && data.lastEditedBy.size() <= 128 &&
+        data.lastEditedByName is string && data.lastEditedByName.size() <= 100 &&
+        data.lastEditedAt is timestamp &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMark(data) {
+      return data.keys().hasAll([
+          'id',
+          'subject_id',
+          'owner_id',
+          'assigned_mentor_id',
+          'title',
+          'score',
+          'maximum',
+          'recorded_at',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'subject_id',
+          'owner_id',
+          'assigned_mentor_id',
+          'title',
+          'score',
+          'maximum',
+          'recorded_at',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.subject_id) &&
+        isValidId(data.owner_id) &&
+        data.assigned_mentor_id is string && data.assigned_mentor_id.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.score is number && data.score >= 0 &&
+        data.maximum is number && data.maximum > 0 && data.maximum <= 1000 &&
+        data.score <= data.maximum &&
+        data.recorded_at is string && data.recorded_at.size() <= 24 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAssignment(data) {
+      return data.keys().hasAll([
+          'id',
+          'subject_id',
+          'owner_id',
+          'assigned_mentor_id',
+          'title',
+          'due_at',
+          'completed',
+          'kind',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'subject_id',
+          'owner_id',
+          'assigned_mentor_id',
+          'title',
+          'due_at',
+          'completed',
+          'kind',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.subject_id) &&
+        isValidId(data.owner_id) &&
+        data.assigned_mentor_id is string && data.assigned_mentor_id.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.due_at is string && data.due_at.size() >= 1 && data.due_at.size() <= 40 &&
+        data.completed is bool &&
+        data.kind in ['assignment', 'quiz'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function canReadAcademicRecord(ownerUid) {
+      return isSignedIn() && (
+        ownerUid == request.auth.uid ||
+        isVerifiedMentor()
+      );
+    }
+
+    function canMentorAccessSubject(subjectId, ownerUid) {
+      return isVerifiedMentor() &&
+        exists(/databases/$(database)/documents/subjects/$(subjectId)) &&
+        get(/databases/$(database)/documents/subjects/$(subjectId)).data.owner_id == ownerUid;
+    }
+
+    // --- Students Collection ---
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && (
+        isOwner(studentId) ||
+        isVerifiedMentor()
+      );
+
+      allow list: if isSignedIn() && (
+        resource.data.uid == request.auth.uid ||
+        isVerifiedMentor()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(studentId) &&
+        isValidStudent(incoming()) &&
+        request.auth.uid == studentId &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        !exists(/databases/$(database)/documents/mentors/$(request.auth.uid));
+
+      allow update: if isSignedIn() &&
+        isValidId(studentId) &&
+        isValidStudent(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().role == existing().role &&
+        incoming().email == existing().email &&
+        incoming().rollNo == existing().rollNo &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isOwner(studentId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'avatarUrl',
+            'contactNumber',
+            'dateOfBirth',
+            'gender',
+            'address',
+            'updatedAt'
+          ])) ||
+          (isOwner(studentId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'weeklyHours',
+            'attendanceTarget',
+            'updatedAt'
+          ])) ||
+          (isVerifiedMentor() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'subjects',
+            'assignments',
+            'assignedMentorId',
+            'mentorName',
+            'updatedAt'
+          ]))
+        );
+
+      allow delete: if false;
+    }
+
+    // --- Mentors Collection ---
+    match /mentors/{mentorId} {
+      allow get: if isValidId(mentorId) && isOwner(mentorId);
+
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+        isValidId(mentorId) &&
+        isValidMentor(incoming()) &&
+        request.auth.uid == mentorId &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        !exists(/databases/$(database)/documents/students/$(request.auth.uid));
+
+      allow update: if isOwner(mentorId) &&
+        isValidId(mentorId) &&
+        isValidMentor(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().role == existing().role &&
+        incoming().email == existing().email &&
+        incoming().facultyId == existing().facultyId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'avatarUrl',
+          'contactNumber',
+          'department',
+          'officeRoom',
+          'officeHours',
+          'specialization',
+          'qualifications',
+          'experience',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // --- Course Faculty Catalog (Non-PII) ---
+    match /faculty/{facultyId} {
+      allow get: if isSignedIn() && isValidId(facultyId);
+
+      allow list: if isSignedIn() && resource.data.isPublicCourseCatalog == true;
+
+      allow create, update, delete: if false;
+    }
+
+    // --- Subjects Collection ---
+    match /subjects/{subjectId} {
+      allow get: if isValidId(subjectId) && canReadAcademicRecord(existing().owner_id);
+
+      allow list: if isSignedIn() && (
+        resource.data.owner_id == request.auth.uid ||
+        isVerifiedMentor()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(subjectId) &&
+        isValidSubject(incoming()) &&
+        incoming().id == subjectId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          (incoming().owner_id == request.auth.uid && isVerifiedStudent()) ||
+          (isVerifiedMentor() &&
+            incoming().assigned_mentor_id == request.auth.uid &&
+            exists(/databases/$(database)/documents/students/$(incoming().owner_id)))
+        );
+
+      allow update: if isSignedIn() &&
+        isValidId(subjectId) &&
+        isValidSubject(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().owner_id == existing().owner_id &&
+        incoming().course_code == existing().course_code &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (existing().owner_id == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+            'target_attendance',
+            'assigned_mentor_id',
+            'updatedAt'
+          ])) ||
+          (isVerifiedMentor() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'target_attendance',
+            'quiz_status',
+            'assigned_mentor_id',
+            'faculty_profile_photo',
+            'updatedAt'
+          ]))
+        );
+
+      allow delete: if false;
+    }
+
+    // --- Mentor-Controlled Attendance Collection (Students are strictly READ-ONLY) ---
+    match /attendance/{attendanceId} {
+      allow get: if isValidId(attendanceId) && canReadAcademicRecord(existing().owner_id);
+
+      allow list: if isSignedIn() && (
+        resource.data.owner_id == request.auth.uid ||
+        isVerifiedMentor()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(attendanceId) &&
+        isValidAttendance(incoming()) &&
+        incoming().id == attendanceId &&
+        incoming().markedBy == request.auth.uid &&
+        incoming().assigned_mentor_id == request.auth.uid &&
+        incoming().markedAt == request.time &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().lastEditedAt == request.time &&
+        incoming().lastEditedBy == '' &&
+        incoming().lastEditedByName == '' &&
+        incoming().editHistory.size() == 0 &&
+        canMentorAccessSubject(incoming().subjectId, incoming().studentId);
+
+      allow update: if isSignedIn() &&
+        isValidId(attendanceId) &&
+        isValidAttendance(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().owner_id == existing().owner_id &&
+        incoming().subject_id == existing().subject_id &&
+        incoming().date == existing().date &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().lastEditedBy == request.auth.uid &&
+        incoming().lastEditedAt == request.time &&
+        incoming().updatedAt == request.time &&
+        canMentorAccessSubject(existing().subject_id, existing().owner_id) && (
+          (
+            'markedBy' in existing() &&
+            incoming().studentId == existing().studentId &&
+            incoming().subjectId == existing().subjectId &&
+            incoming().courseCode == existing().courseCode &&
+            incoming().assigned_mentor_id == existing().assigned_mentor_id &&
+            incoming().session == existing().session &&
+            incoming().markedBy == existing().markedBy &&
+            incoming().markedByName == existing().markedByName &&
+            incoming().markedAt == existing().markedAt &&
+            incoming().editHistory.size() == existing().editHistory.size() + 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'present',
+              'note',
+              'editHistory',
+              'lastEditedBy',
+              'lastEditedByName',
+              'lastEditedAt',
+              'updatedAt'
+            ])
+          ) || (
+            !('markedBy' in existing()) &&
+            incoming().studentId == existing().owner_id &&
+            incoming().subjectId == existing().subject_id &&
+            incoming().assigned_mentor_id == request.auth.uid &&
+            incoming().markedBy == request.auth.uid &&
+            incoming().editHistory.size() == 1
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // --- Mentor-Controlled Marks Collection (Students are strictly READ-ONLY) ---
+    match /marks/{markId} {
+      allow get: if isValidId(markId) && canReadAcademicRecord(existing().owner_id);
+
+      allow list: if isSignedIn() && (
+        resource.data.owner_id == request.auth.uid ||
+        isVerifiedMentor()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(markId) &&
+        isValidMark(incoming()) &&
+        incoming().id == markId &&
+        incoming().assigned_mentor_id == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        canMentorAccessSubject(incoming().subject_id, incoming().owner_id);
+
+      allow update: if isSignedIn() &&
+        isValidId(markId) &&
+        isValidMark(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().subject_id == existing().subject_id &&
+        incoming().owner_id == existing().owner_id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        canMentorAccessSubject(existing().subject_id, existing().owner_id) &&
+        (incoming().assigned_mentor_id == existing().assigned_mentor_id || incoming().assigned_mentor_id == request.auth.uid) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'score',
+          'maximum',
+          'recorded_at',
+          'assigned_mentor_id',
+          'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() &&
+        isValidId(markId) &&
+        canMentorAccessSubject(existing().subject_id, existing().owner_id);
+    }
+
+    // --- Mentor-Controlled Assignments Collection (Students are strictly READ-ONLY) ---
+    match /assignments/{assignmentId} {
+      allow get: if isValidId(assignmentId) && canReadAcademicRecord(existing().owner_id);
+
+      allow list: if isSignedIn() && (
+        resource.data.owner_id == request.auth.uid ||
+        isVerifiedMentor()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(assignmentId) &&
+        isValidAssignment(incoming()) &&
+        incoming().id == assignmentId &&
+        incoming().assigned_mentor_id == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        canMentorAccessSubject(incoming().subject_id, incoming().owner_id);
+
+      allow update: if isSignedIn() &&
+        isValidId(assignmentId) &&
+        isValidAssignment(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().subject_id == existing().subject_id &&
+        incoming().owner_id == existing().owner_id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        canMentorAccessSubject(existing().subject_id, existing().owner_id) &&
+        (incoming().assigned_mentor_id == existing().assigned_mentor_id || incoming().assigned_mentor_id == request.auth.uid) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'due_at',
+          'completed',
+          'kind',
+          'assigned_mentor_id',
+          'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() &&
+        isValidId(assignmentId) &&
+        canMentorAccessSubject(existing().subject_id, existing().owner_id);
+    }
+  }
+}

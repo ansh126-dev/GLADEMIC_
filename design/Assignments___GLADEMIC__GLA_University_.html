@@ -1,0 +1,403 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignments — GLADEMIC · GLA University</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4d506e56271e79bb===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#172554',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE1FF',
+        'on-primary-container': '#071747',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#00174B',
+        'accent': '#14B8A6',
+        'on-accent': '#00201C',
+        'accent-container': '#CCFBF1',
+        'on-accent-container': '#003731',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E2E8F0',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'warning': '#F59E0B',
+        'on-warning': '#1B1B1F',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#EF4444',
+        'on-error': '#410002',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+        'success': '#14B8A6',
+        'on-success': '#00201C',
+        'success-container': '#CCFBF1',
+        'on-success-container': '#065F46',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <div id="mobile-backdrop" class="fixed inset-0 bg-primary/40 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="app-sidebar" aria-label="Primary navigation" class="fixed inset-y-0 left-0 z-40 w-64 min-h-screen bg-primary text-on-primary flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter shrink-0">
+      <div class="flex flex-col gap-gutter-lg p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">school</span>
+            </div>
+            <div class="sidebar-label min-w-0">
+              <p class="font-headline text-title-lg text-on-primary truncate" data-design-text-token="title-lg">GLADEMIC</p>
+              <p class="font-label text-label-sm text-primary-container truncate" data-design-text-token="label-sm">GLA University</p>
+            </div>
+          </div>
+          <button id="close-mobile-nav" type="button" aria-label="Close navigation menu" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded text-primary-container hover:bg-secondary/30">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-gutter-xs" aria-label="Dashboard sections">
+          <a href="../overview/AcademicOverview.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-primary-container hover:bg-secondary/20 hover:text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">dashboard</span>
+            <span class="sidebar-label truncate" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="../subjects/SubjectsManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-primary-container hover:bg-secondary/20 hover:text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">menu_book</span>
+            <span class="sidebar-label truncate" data-design-text-token="label-lg">My Subjects</span>
+          </a>
+          <a href="../assignments/AssignmentsManagement.html" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-secondary text-on-secondary font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-title-lg shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">assignment</span>
+              <span class="sidebar-label truncate" data-design-text-token="label-lg">Assignments</span>
+            </span>
+            <span id="sidebar-pending-badge" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="sidebar-label inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums shrink-0">
+              <span data-design-text-token="label-sm">4</span>
+            </span>
+          </a>
+          <a href="../progress/AcademicProgress.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-primary-container hover:bg-secondary/20 hover:text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">insights</span>
+            <span class="sidebar-label truncate" data-design-text-token="label-lg">Academic Progress</span>
+          </a>
+          <a href="../ai-assistant/AIStudyAssistant.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-primary-container hover:bg-secondary/20 hover:text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">auto_awesome</span>
+            <span class="sidebar-label truncate" data-design-text-token="label-lg">AI Study Assistant</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-primary-container hover:bg-secondary/20 hover:text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">settings</span>
+            <span class="sidebar-label truncate" data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-secondary/30 flex flex-col gap-gutter-sm">
+        <div class="sidebar-label bg-secondary/20 rounded-md p-gutter-sm">
+          <p class="font-label text-label-sm text-primary-container" data-design-text-token="label-sm">Class Mentor</p>
+          <p class="font-title text-title-md text-on-primary" data-design-text-token="title-md">Dr. Elena Rostova</p>
+          <p class="font-body text-body-sm text-primary-container" data-design-text-token="body-sm">Office Hours · Thu 2 PM</p>
+        </div>
+        <button id="collapse-sidebar-btn" type="button" aria-label="Collapse sidebar" class="hidden lg:flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-primary-container hover:bg-secondary/20 hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+          <span id="collapse-icon" class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="sidebar-label" data-design-text-token="label-md">Collapse sidebar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-md lg:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm flex-1 min-w-0">
+          <button id="open-mobile-nav" type="button" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-low text-on-surface hover:bg-surface-container">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full max-w-sm" onsubmit="event.preventDefault();">
+            <input id="search-assignments" type="search" aria-label="Search assignments" placeholder="Search assignments or subjects..." class="w-full pl-gutter-md pr-10 py-gutter-sm rounded bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-on-surface-variant font-body text-body-md focus:bg-surface-container-lowest focus:border-secondary focus:ring-2 focus:ring-secondary/20 focus:outline-none transition-colors duration-state-change">
+            <button type="submit" aria-label="Submit search" class="absolute right-2 inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-primary">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+            B.Tech · Sem I · 2026
+          </span>
+          <div class="relative">
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            </button>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-1.5 right-1.5 inline-block w-2.5 h-2.5 rounded-full bg-error ring-2 ring-surface-container-lowest"></span>
+          </div>
+          <div class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCg7Y04hXrAko7_eRrlSgTGeDwnkFpugUTUVMSPBTjEcq_AvRssraGKy-NwemP1JxrMpWRy5dSLv5HD5Sh8S57MMpjxEfNaL4X-MEW--Nzm3fygIFFfetay4O4dtnV0QZFQEnAIW9MzsKegiU-kzT8MTXb6612yO5KQ5Ckw2_xsdM1k7QNYjZ_8mfnZD_Bc19TiBXqapGX1zvaOtw50DDzDU17W_41126YnMRPsIyzAyfcdgyDK3vNh" alt="Aarav Patel" class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-stitch-original-src="2b29dacbfbedcd02===../../images/student_avatar.jpg">
+            <div class="hidden md:block">
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Aarav Patel</p>
+              <p class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">B.Tech 1st Year · GLA</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-md lg:p-gutter-lg w-full flex flex-col gap-gutter-lg">
+        <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-primary" data-design-text-token="headline-lg">Assignments</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Track submissions across all 8 official GLA University subjects</p>
+          </div>
+          <button id="toggle-add-form" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Add Assignment</span>
+          </button>
+        </section>
+
+        <!-- Add / Edit Assignment Form Card -->
+        <section id="assignment-form-card" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Create New Assignment</h2>
+          <form id="assignment-form" class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
+            <div class="md:col-span-5">
+              <label for="a-title" class="block font-label text-label-md text-on-surface-variant mb-gutter-xs">Assignment Title</label>
+              <input id="a-title" type="text" required placeholder="e.g., Karnaugh Map Simplification Sheet" class="w-full rounded border-outline-variant bg-surface-container-low text-on-surface font-body text-body-md focus:border-secondary focus:ring-secondary">
+            </div>
+            <div class="md:col-span-4">
+              <label for="a-subject" class="block font-label text-label-md text-on-surface-variant mb-gutter-xs">Official Subject</label>
+              <select id="a-subject" class="w-full rounded border-outline-variant bg-surface-container-low text-on-surface font-body text-body-md focus:border-secondary focus:ring-secondary">
+                <option>Digital Electronics and Embedded Systems</option>
+                <option>Linear Algebra and Matrix Theory</option>
+                <option>Design Thinking I</option>
+                <option>Foundation of AI</option>
+                <option>Problem Solving and Logic-I</option>
+                <option>Programming-I</option>
+                <option>Business Communication-I</option>
+                <option>Digital Electronics and Embedded System Labs</option>
+              </select>
+            </div>
+            <div class="md:col-span-3 flex items-center gap-gutter-sm">
+              <div class="flex-1">
+                <label for="a-due" class="block font-label text-label-md text-on-surface-variant mb-gutter-xs">Due Date</label>
+                <input id="a-due" type="text" required value="Dec 16" class="w-full rounded border-outline-variant bg-surface-container-low text-on-surface font-body text-body-md focus:border-secondary focus:ring-secondary">
+              </div>
+              <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-secondary text-on-secondary font-label text-label-md hover:bg-primary transition-colors duration-state-change shrink-0">Save</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Filter Tabs & Counts -->
+        <section class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div id="filter-tabs" class="flex flex-wrap items-center gap-gutter-xs">
+            <button type="button" data-filter="all" class="filter-tab px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md">All (8)</button>
+            <button type="button" data-filter="Pending" class="filter-tab px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md hover:bg-surface-container-low">Pending (3)</button>
+            <button type="button" data-filter="Overdue" class="filter-tab px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md hover:bg-surface-container-low">Overdue (1)</button>
+            <button type="button" data-filter="Completed" class="filter-tab px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md hover:bg-surface-container-low">Completed (4)</button>
+          </div>
+        </section>
+
+        <!-- Assignments List -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm divide-y divide-outline-variant" id="assignments-list">
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('mobile-backdrop');
+      var openMobileBtn = document.getElementById('open-mobile-nav');
+      var closeMobileBtn = document.getElementById('close-mobile-nav');
+      var collapseBtn = document.getElementById('collapse-sidebar-btn');
+      var collapseIcon = document.getElementById('collapse-icon');
+      var isCollapsed = false;
+
+      if (openMobileBtn) openMobileBtn.addEventListener('click', function () { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); });
+      if (closeMobileBtn) closeMobileBtn.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+      if (backdrop) backdrop.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+      if (collapseBtn) {
+        collapseBtn.addEventListener('click', function () {
+          isCollapsed = !isCollapsed;
+          sidebar.querySelectorAll('.sidebar-label').forEach(function (el) { el.classList.toggle('lg:hidden', isCollapsed); });
+          sidebar.classList.toggle('w-64', !isCollapsed);
+          sidebar.classList.toggle('w-16', isCollapsed);
+          collapseIcon.textContent = isCollapsed ? 'left_panel_open' : 'left_panel_close';
+        });
+      }
+
+      var assignments = [
+        { title: 'Logic Gate Truth Table Verification', subject: 'Digital Electronics and Embedded Systems', due: 'Dec 7', status: 'Overdue' },
+        { title: 'Eigenvalues & Matrix Diagonalization Set', subject: 'Linear Algebra and Matrix Theory', due: 'Tomorrow', status: 'Pending' },
+        { title: 'Breadboard Multiplexer Circuit Lab', subject: 'Digital Electronics and Embedded System Labs', due: 'Dec 12', status: 'Pending' },
+        { title: 'Empathy Map & User Persona Deck', subject: 'Design Thinking I', due: 'Dec 14', status: 'Pending' },
+        { title: 'Search Algorithms & Heuristics Quiz', subject: 'Foundation of AI', due: 'Dec 4', status: 'Completed' },
+        { title: 'Flowchart & Pseudocode Drill', subject: 'Problem Solving and Logic-I', due: 'Dec 2', status: 'Completed' },
+        { title: 'Arrays & Functions Lab Sheet', subject: 'Programming-I', due: 'Nov 30', status: 'Completed' },
+        { title: 'Technical Memo Writing Exercise', subject: 'Business Communication-I', due: 'Nov 28', status: 'Completed' }
+      ];
+
+      var activeFilter = 'all';
+      var listEl = document.getElementById('assignments-list');
+      var searchEl = document.getElementById('search-assignments');
+
+      function updateCounts() {
+        var pending = assignments.filter(function (a) { return a.status === 'Pending'; }).length;
+        var overdue = assignments.filter(function (a) { return a.status === 'Overdue'; }).length;
+        var completed = assignments.filter(function (a) { return a.status === 'Completed'; }).length;
+        var badge = document.querySelector('#sidebar-pending-badge span');
+        if (badge) badge.textContent = String(pending + overdue);
+        var tabs = document.querySelectorAll('.filter-tab');
+        tabs[0].textContent = 'All (' + assignments.length + ')';
+        tabs[1].textContent = 'Pending (' + pending + ')';
+        tabs[2].textContent = 'Overdue (' + overdue + ')';
+        tabs[3].textContent = 'Completed (' + completed + ')';
+      }
+
+      function render() {
+        updateCounts();
+        var q = (searchEl.value || '').toLowerCase();
+        listEl.innerHTML = '';
+        assignments.forEach(function (item, idx) {
+          if (activeFilter !== 'all' && item.status !== activeFilter) return;
+          if (q && item.title.toLowerCase().indexOf(q) === -1 && item.subject.toLowerCase().indexOf(q) === -1) return;
+
+          var badgeCls = item.status === 'Completed'
+            ? 'bg-success-container text-on-success-container'
+            : (item.status === 'Overdue' ? 'bg-error-container text-on-error-container' : 'bg-warning-container text-on-warning-container');
+
+          var row = document.createElement('div');
+          row.className = 'p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md hover:bg-surface-container-low/50 transition-colors duration-state-change';
+          row.innerHTML =
+            '<div class="flex items-start gap-gutter-sm min-w-0">' +
+              '<input type="checkbox" data-idx="' + idx + '" class="toggle-complete mt-1 rounded border-outline text-secondary focus:ring-secondary shrink-0" ' + (item.status === 'Completed' ? 'checked' : '') + ' aria-label="Mark completed" />' +
+              '<div class="min-w-0">' +
+                '<p class="font-title text-title-md ' + (item.status === 'Completed' ? 'line-through text-on-surface-variant' : 'text-on-surface') + '" data-design-text-token="title-md">' + item.title + '</p>' +
+                '<p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">' + item.subject + ' · Due ' + item.due + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-gutter-sm shrink-0">' +
+              '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ' + badgeCls + '" data-design-text-token="label-sm">' + item.status + '</span>' +
+              '<button type="button" data-idx="' + idx + '" class="btn-del inline-flex items-center justify-center w-8 h-8 rounded border border-outline-variant text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change" aria-label="Delete assignment">' +
+                '<span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>' +
+              '</button>' +
+            '</div>';
+          listEl.appendChild(row);
+        });
+
+        listEl.querySelectorAll('.toggle-complete').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var item = assignments[parseInt(cb.getAttribute('data-idx'), 10)];
+            item.status = cb.checked ? 'Completed' : 'Pending';
+            render();
+          });
+        });
+        listEl.querySelectorAll('.btn-del').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            assignments.splice(parseInt(btn.getAttribute('data-idx'), 10), 1);
+            render();
+          });
+        });
+      }
+
+      document.querySelectorAll('.filter-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeFilter = tab.getAttribute('data-filter');
+          document.querySelectorAll('.filter-tab').forEach(function (t) {
+            t.className = 'filter-tab px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md hover:bg-surface-container-low';
+          });
+          tab.className = 'filter-tab px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md';
+          render();
+        });
+      });
+
+      document.getElementById('assignment-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var title = document.getElementById('a-title').value.trim();
+        var subject = document.getElementById('a-subject').value;
+        var due = document.getElementById('a-due').value.trim();
+        if (!title) return;
+        assignments.unshift({ title: title, subject: subject, due: due || 'Dec 18', status: 'Pending' });
+        document.getElementById('a-title').value = '';
+        render();
+      });
+
+      searchEl.addEventListener('input', render);
+      render();
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentor Login — GLADEMIC · GLA University</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4d506e56271e79bb===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#172554',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE1FF',
+        'on-primary-container': '#071747',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#00174B',
+        'accent': '#14B8A6',
+        'on-accent': '#00201C',
+        'accent-container': '#CCFBF1',
+        'on-accent-container': '#003731',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E2E8F0',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'warning': '#F59E0B',
+        'on-warning': '#1B1B1F',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#EF4444',
+        'on-error': '#410002',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+        'success': '#14B8A6',
+        'on-success': '#00201C',
+        'success-container': '#CCFBF1',
+        'on-success-container': '#065F46',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <main class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+
+    <!-- Left Section: Consistent GLADEMIC Brand Panel -->
+    <section aria-label="GLADEMIC Class Mentor Portal Info" class="lg:col-span-5 bg-primary text-on-primary p-gutter-lg lg:p-gutter-xl flex flex-col justify-between gap-gutter-xl">
+      <header class="flex items-center justify-between gap-gutter-md">
+        <a href="WelcomeRoleSelection.html" class="flex items-center gap-gutter-sm hover:opacity-90 transition-opacity duration-state-change">
+          <div class="w-10 h-10 rounded bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">school</span>
+          </div>
+          <div>
+            <p class="font-headline text-title-lg text-on-primary" data-design-text-token="title-lg">GLADEMIC</p>
+            <p class="font-label text-label-sm text-primary-container" data-design-text-token="label-sm">GLA University</p>
+          </div>
+        </a>
+        <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-accent-container text-on-accent-container font-label text-label-sm" data-design-text-token="label-sm">
+          Mentor Portal
+        </span>
+      </header>
+
+      <div class="flex flex-col gap-gutter-md">
+        <div class="w-12 h-12 rounded-md bg-accent-container text-on-accent-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">how_to_reg</span>
+        </div>
+        <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-on-primary text-balance" data-design-text-token="display-lg">
+          Class Mentor Oversight
+        </h1>
+        <p class="font-body text-body-md text-primary-container/90 max-w-prose text-pretty" data-design-text-token="body-md">
+          Monitor assigned B.Tech cohorts across all eight official subjects, flag attendance below the 75% threshold, and track assignment completion.
+        </p>
+        <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm">
+          <div class="p-gutter-sm rounded bg-secondary/15 border border-primary-container/20">
+            <p class="font-headline text-headline-sm text-on-primary tabular-nums" data-design-text-token="headline-sm">B.Tech Sem I</p>
+            <p class="font-body text-body-sm text-primary-container/80" data-design-text-token="body-sm">Assigned Cohort</p>
+          </div>
+          <div class="p-gutter-sm rounded bg-secondary/15 border border-primary-container/20">
+            <p class="font-headline text-headline-sm text-accent tabular-nums" data-design-text-token="headline-sm">75% Alert</p>
+            <p class="font-body text-body-sm text-primary-container/80" data-design-text-token="body-sm">Early Warning</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="pt-gutter-md border-t border-primary-container/20 flex flex-col gap-gutter-xs">
+        <p class="font-title text-title-md text-on-primary text-pretty" data-design-text-token="title-md">
+          Empowering Students. Connecting Mentors. Transforming Academics.
+        </p>
+        <p class="font-body text-body-sm text-primary-container/80" data-design-text-token="body-sm">
+          Your Academics. Your Growth. Your GLA Journey.
+        </p>
+      </footer>
+    </section>
+
+    <!-- Right Section: Mentor Login Card -->
+    <section aria-label="Mentor Login Form" class="lg:col-span-7 bg-surface p-gutter-lg lg:p-gutter-xl flex flex-col justify-center items-center">
+      <div class="w-full max-w-md flex flex-col gap-gutter-md">
+
+        <!-- Back Navigation -->
+        <div>
+          <a href="WelcomeRoleSelection.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-variant hover:text-secondary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back to Role Selection</span>
+          </a>
+        </div>
+
+        <!-- Login Card -->
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg lg:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+          <header class="flex flex-col gap-gutter-xs">
+            <div class="inline-flex items-center self-start gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">how_to_reg</span>
+              <span data-design-text-token="label-sm">Class Mentor Portal</span>
+            </div>
+            <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+              Mentor Login
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Sign in to manage and monitor your assigned class.
+            </p>
+          </header>
+
+          <!-- Demo Credentials Banner -->
+          <div class="p-gutter-sm rounded bg-accent-container/40 border border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-on-accent-container" data-design-text-token="label-sm">
+                Demo Mode · Sample Faculty Credentials
+              </p>
+              <p class="font-mono text-mono-sm text-on-surface-variant truncate" data-design-text-token="mono-sm">
+                elena.rostova@gla.ac.in · GLA@Mentor2026
+              </p>
+            </div>
+            <button id="fill-demo-mentor" type="button" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-lowest border border-outline text-primary font-label text-label-sm hover:bg-primary hover:text-on-primary hover:border-primary transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-sm">Auto-fill</span>
+            </button>
+          </div>
+
+          <!-- Form -->
+          <form id="mentor-login-form" novalidate class="flex flex-col gap-gutter-md">
+            <!-- Validation Alert -->
+            <div id="form-error-banner" role="alert" class="hidden p-gutter-sm rounded bg-error-container text-on-error-container border border-error/30 flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+              <p id="form-error-text" class="font-body text-body-sm" data-design-text-token="body-sm"></p>
+            </div>
+
+            <!-- Forgot Password Info Alert -->
+            <div id="forgot-info-banner" role="status" class="hidden p-gutter-sm rounded bg-surface-container-low text-on-surface border border-outline-variant flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-secondary shrink-0" aria-hidden="true">info</span>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                Faculty credential resets are managed through GLA University ERP Admin, or use the demo Auto-fill button above.
+              </p>
+            </div>
+
+            <!-- Faculty ID / Official Email -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="faculty-identifier" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
+                Faculty ID / Official Email
+              </label>
+              <div class="relative">
+                <input id="faculty-identifier" name="identifier" type="text" autocomplete="username" placeholder="e.g. elena.rostova@gla.ac.in or FAC-GLA-108" required class="w-full rounded border border-outline bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary">
+              </div>
+              <p id="identifier-error" class="hidden font-body text-body-sm text-on-error-container" data-design-text-token="body-sm">
+                Please enter your Faculty ID or official GLA University email.
+              </p>
+            </div>
+
+            <!-- Password -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="mentor-password" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
+                Password
+              </label>
+              <div class="relative flex items-center">
+                <input id="mentor-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required class="w-full rounded border border-outline bg-surface-container-lowest pl-gutter-md pr-12 py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-secondary focus:ring-1 focus:ring-secondary">
+                <button id="toggle-password-btn" type="button" aria-label="Show password" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+                  <span id="toggle-password-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <p id="password-error" class="hidden font-body text-body-sm text-on-error-container" data-design-text-token="body-sm">
+                Please enter your password (minimum 6 characters).
+              </p>
+            </div>
+
+            <!-- Remember Me & Forgot Password -->
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                <input id="remember-me" type="checkbox" class="w-4 h-4 rounded border-outline text-secondary focus:ring-secondary">
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Remember Me</span>
+              </label>
+              <button id="forgot-password-btn" type="button" class="font-label text-label-md text-secondary hover:text-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Forgot Password?</span>
+              </button>
+            </div>
+
+            <!-- Login Button -->
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">login</span>
+              <span data-design-text-token="label-lg">Login to Mentor Dashboard</span>
+            </button>
+          </form>
+
+          <!-- Role-based Security Note -->
+          <div class="pt-gutter-sm border-t border-outline-variant flex items-center gap-gutter-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-title-md text-accent shrink-0" aria-hidden="true">verified_user</span>
+            <p class="font-body text-body-sm text-pretty" data-design-text-token="body-sm">
+              Role-scoped access: mentor permissions are validated server-side in production. Demo login opens the existing GLADEMIC workspace.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById('mentor-login-form');
+      var identifierInput = document.getElementById('faculty-identifier');
+      var passwordInput = document.getElementById('mentor-password');
+      var identifierError = document.getElementById('identifier-error');
+      var passwordError = document.getElementById('password-error');
+      var errorBanner = document.getElementById('form-error-banner');
+      var errorText = document.getElementById('form-error-text');
+      var toggleBtn = document.getElementById('toggle-password-btn');
+      var toggleIcon = document.getElementById('toggle-password-icon');
+      var fillDemoBtn = document.getElementById('fill-demo-mentor');
+      var forgotBtn = document.getElementById('forgot-password-btn');
+      var forgotBanner = document.getElementById('forgot-info-banner');
+
+      toggleBtn.addEventListener('click', function () {
+        var isHidden = passwordInput.type === 'password';
+        passwordInput.type = isHidden ? 'text' : 'password';
+        toggleIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
+        toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      });
+
+      fillDemoBtn.addEventListener('click', function () {
+        identifierInput.value = 'elena.rostova@gla.ac.in';
+        passwordInput.value = 'GLA@Mentor2026';
+        identifierError.classList.add('hidden');
+        passwordError.classList.add('hidden');
+        errorBanner.classList.add('hidden');
+      });
+
+      forgotBtn.addEventListener('click', function () {
+        forgotBanner.classList.toggle('hidden');
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var idVal = identifierInput.value.trim();
+        var pwVal = passwordInput.value.trim();
+        var hasError = false;
+
+        identifierError.classList.add('hidden');
+        passwordError.classList.add('hidden');
+        errorBanner.classList.add('hidden');
+
+        if (!idVal) {
+          identifierError.classList.remove('hidden');
+          hasError = true;
+        }
+        if (pwVal.length < 6) {
+          passwordError.classList.remove('hidden');
+          hasError = true;
+        }
+
+        if (hasError) {
+          errorText.textContent = 'Please check the highlighted fields before signing in.';
+          errorBanner.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          sessionStorage.setItem('glademic_demo_role', 'mentor');
+        } catch (err) {}
+
+        window.location.href = '../overview/AcademicOverview.html';
+      });
+    })();
+  </script>
+
+
+</body></html>
